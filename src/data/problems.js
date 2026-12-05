@@ -1440,4 +1440,125 @@ export const problems = [
     "difficulty": "Challenge",
     "time": "10 min"
   }
+,
+  {
+    "id": "binary-01",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Sorted input",
+    "title": "Check whether Binary Search can be used",
+    "prompt": "You are given [4, 1, 9, 3, 7] and asked to search for 7 using Binary Search. Before searching, decide whether this input meets Binary Search's precondition. Explain what must happen to the data first.",
+    "starter": "[4, 1, 9, 3, 7]",
+    "learningObjective": "Recognise that classic Binary Search requires sorted data and explain why the search range can only be halved when values are ordered.",
+    "difficulty": "Beginner",
+    "time": "5 min"
+  },
+  {
+    "id": "binary-02",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Midpoint calculation",
+    "title": "Find the first midpoint",
+    "prompt": "The sorted array is [2, 5, 8, 12, 16, 23, 38]. With low = 0 and high = 6, calculate the midpoint index using floor((low + high) / 2), then identify the value at that index.",
+    "starter": "low = 0; high = 6",
+    "learningObjective": "Calculate an integer midpoint from inclusive low and high indices and access the middle array element using zero-based indexing.",
+    "difficulty": "Beginner",
+    "time": "5 min"
+  },
+  {
+    "id": "binary-03",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Update the low boundary",
+    "title": "Move the search to the right half",
+    "prompt": "A sorted array is [3, 6, 9, 12, 15, 18, 21]. The current midpoint is index 3 and the target is 17. Since the middle value is smaller than the target, determine the next low boundary and explain why.",
+    "starter": "low = 0; high = 6; mid = 3; array[mid] = 12",
+    "learningObjective": "When array[mid] is less than the target in ascending data, discard the midpoint and everything before it by setting low = mid + 1.",
+    "difficulty": "Beginner",
+    "time": "5 min"
+  },
+  {
+    "id": "binary-04",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Update the high boundary",
+    "title": "Move the search to the left half",
+    "prompt": "A sorted array is [4, 8, 11, 16, 20, 25, 31]. The current midpoint is index 3 and the target is 10. Since the middle value is greater than the target, determine the next high boundary and explain why.",
+    "starter": "low = 0; high = 6; mid = 3; array[mid] = 16",
+    "learningObjective": "When array[mid] is greater than the target in ascending data, discard the midpoint and everything after it by setting high = mid - 1.",
+    "difficulty": "Beginner",
+    "time": "5 min"
+  },
+  {
+    "id": "binary-05",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Trace each iteration",
+    "title": "Trace the search for 23",
+    "prompt": "Use Binary Search to find 23 in [1, 4, 7, 10, 14, 18, 23, 29, 35]. Show low, high and mid for every iteration, the value compared, and when the target is found.",
+    "starter": "Use zero-based indices. Start with low = 0 and high = 8.",
+    "learningObjective": "Trace Binary Search through repeated midpoint calculations, comparisons and valid range updates until the target is found.",
+    "difficulty": "Intermediate",
+    "time": "8 min"
+  },
+  {
+    "id": "binary-06",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Target not found",
+    "title": "Know when the target is absent",
+    "prompt": "Search for 13 in the sorted array [2, 4, 6, 8, 10, 12, 14, 16] using Binary Search. Explain how the low and high boundaries eventually show that 13 is not present.",
+    "starter": "low = 0; high = 7; use an inclusive range",
+    "learningObjective": "Understand the loop condition low <= high and recognise that low > high means the target is not in the array.",
+    "difficulty": "Intermediate",
+    "time": "8 min"
+  },
+  {
+    "id": "binary-07",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Even-length ranges",
+    "title": "Handle an even number of elements",
+    "prompt": "A sorted array is [5, 9, 13, 17, 21, 25]. With low = 0 and high = 5, calculate the midpoint using floor division. Explain which of the two central positions is selected.",
+    "starter": "mid = floor((low + high) / 2)",
+    "learningObjective": "Apply floor division to choose a consistent midpoint when the active search range has an even number of elements.",
+    "difficulty": "Intermediate",
+    "time": "7 min"
+  },
+  {
+    "id": "binary-08",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Duplicates and first occurrence",
+    "title": "Find the first occurrence of a repeated value",
+    "prompt": "The sorted array is [1, 2, 2, 2, 4, 6]. A normal Binary Search can find a 2, but the task asks for its first occurrence. Explain how you would continue searching after finding a match.",
+    "starter": "target = 2; use zero-based indices",
+    "learningObjective": "Adapt Binary Search to find the lower bound by recording a match and continuing into the left portion.",
+    "difficulty": "Challenge",
+    "time": "10 min"
+  },
+  {
+    "id": "binary-09",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Time complexity",
+    "title": "Explain why Binary Search is fast",
+    "prompt": "A sorted collection has 1,024 elements. Binary Search halves the remaining range after each comparison. Explain why its time complexity is O(log n), and estimate how many halvings reduce 1,024 items to one.",
+    "starter": "1,024 → 512 → 256 → … → 1",
+    "learningObjective": "Explain logarithmic growth as repeated halving and connect Binary Search's number of comparisons to O(log n).",
+    "difficulty": "Challenge",
+    "time": "10 min"
+  },
+  {
+    "id": "binary-10",
+    "course": "binary",
+    "courseName": "Binary Search",
+    "topic": "Debugging boundaries",
+    "title": "Fix an off-by-one Binary Search bug",
+    "prompt": "A programmer searches an array with low = 0 and high = array.length, then uses while (low < high). Identify why this combination can skip or access an invalid position in a standard inclusive Binary Search, and describe a consistent correction.",
+    "starter": "Use zero-based indices and an inclusive [low, high] range.",
+    "learningObjective": "Choose consistent inclusive Binary Search boundaries: high = length - 1, loop while low <= high, and update with mid - 1 or mid + 1.",
+    "difficulty": "Challenge",
+    "time": "10 min"
+  }
 ];
