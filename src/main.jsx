@@ -285,7 +285,7 @@ function App(){
       <h3>Check the search direction</h3>
       <div className="preview-submission"><small>STUDENT'S ANSWER</small><code>arr[mid] = 23; target = 41<br/>high = mid - 1</code></div>
       <div className="preview-analysis-note"><b>What needs attention</b><p>23 is smaller than 41, so move <code>low</code> to <code>mid + 1</code>.</p></div>
-      <button type="button" className="preview-try-link" onClick={()=>{setMentorMode('analyse');setMentorOpen(true);}}>Analyse your own answer <ChevronRight size={14}/></button>
+      <button type="button" className="preview-try-link" onClick={()=>{resetMentor();setMentorMode('analyse');setMentorSubject('Binary Search');setMentorOpen(true);}}>Analyse your own answer <ChevronRight size={14}/></button>
      </div>}
      <div className="panel-footer"><BrainCircuit size={17}/> Teach, don't tell. <span>Explore a preview above</span></div>
     </div>
