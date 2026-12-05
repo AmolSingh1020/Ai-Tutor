@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft, ArrowRight, BookOpen, BrainCircuit, Check, ChevronRight, Code2, Compass, Lightbulb, Play, RotateCcw, Search, Sparkles, Target, Trophy } from 'lucide-react';
 import './styles.css';
@@ -51,10 +51,27 @@ function App(){
  const [mentorSolved,setMentorSolved]=useState(false);
  const [mentorSolution,setMentorSolution]=useState('');
  const [mentorConcept,setMentorConcept]=useState('');
+ const mentorThreadRef=useRef(null);
  const topicOptions=useMemo(()=>selectedCourse==='all'?[]:[...new Set(problems.filter(p=>p.course===selectedCourse).map(p=>p.topic))],[selectedCourse]);
  const filtered=useMemo(()=>problems.filter(p=>(selectedCourse==='all'||p.course===selectedCourse)&&(selectedTopic==='all'||p.topic===selectedTopic)&&(!query||[p.title,p.topic,p.prompt,p.learningObjective].join(' ').toLowerCase().includes(query.toLowerCase()))),[selectedCourse,selectedTopic,query]);
  const current=problems.find(p=>p.id===activeProblem);
  const completedCount=done.length;
+ useEffect(()=>{
+  if(mentorOpen&&mentorStarted&&mentorThreadRef.current){
+   mentorThreadRef.current.scrollTop=mentorThreadRef.current.scrollHeight;
+  }
+ },[mentorOpen,mentorStarted,mentorMessages,mentorBusy]);
+ useEffect(()=>{
+  if(!mentorOpen)return;
+  const previousOverflow=document.body.style.overflow;
+  const handleEscape=event=>{if(event.key==='Escape')setMentorOpen(false)};
+  document.body.style.overflow='hidden';
+  window.addEventListener('keydown',handleEscape);
+  return ()=>{
+   document.body.style.overflow=previousOverflow;
+   window.removeEventListener('keydown',handleEscape);
+  };
+ },[mentorOpen]);
  function openProblem(p){setActiveProblem(p.id);setResponse('');setHintLevel(0);setFeedback('');setFeedbackKind('');setShowSolution(false);setSessionToken(null);setHintMessages([]);setSolutionData(null);setProblemSolved(false);setScreen('lesson');}
  async function tutorRequest(action){
   if(!current||busy)return;
@@ -227,7 +244,7 @@ function App(){
         <div><b>Let's solve it together</b><small>{mentorSubject}{current?' · '+current.topic:''}</small></div>
         <button type="button" className="mentor-reset" onClick={resetMentor}>New question</button>
        </div>
-       <div className="mentor-thread" aria-live="polite">
+       <div className="mentor-thread" ref={mentorThreadRef} aria-live="polite">
         {mentorMessages.map((item,i)=><div key={i} className={'mentor-message-row '+(item.role==='student'?'from-student':'from-mentor')}>
          {item.role!=='student'&&<img className="mentor-message-avatar" src="/images/mindbridge-mascot.svg" alt="Study buddy"/>}
          <div className={'mentor-bubble '+(item.role==='student'?'mentor-student':item.role==='solution'?'mentor-solution':'mentor-reply')}>
