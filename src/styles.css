@@ -10,3 +10,21 @@
 .tutor-feedback.error{background:#fff0f0;color:#a34b4b}
 .tutor-feedback.notice{background:#f5f5fa;color:#77798e}
 .lesson-actions button:disabled,.solution-toggle:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* Topic navigation and per-exercise learning focus */
+.topic-filter{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:13px 0 4px}
+.topic-filter>span{font-size:10px;font-weight:700;color:#77798e;margin-right:3px}
+.topic-filter button{border:1px solid #e7e6ee;background:#fff;color:#77798e;border-radius:20px;padding:7px 10px;font-size:9px;font-weight:600}
+.topic-filter button.topic-active{background:#efedff;border-color:#dcd6ff;color:#6559d2}
+.problem-count{margin-top:12px;color:#9293a3;font-size:10px}
+.focus-banner{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:5px;margin-top:18px;padding:14px 16px;border:1px solid #e6e1fa;border-radius:11px;background:#faf9ff}
+.focus-banner>span{grid-column:1;color:#7669df;font-size:9px;font-weight:800;letter-spacing:1px}
+.focus-banner>b{grid-column:2;font:700 13px Manrope;color:#30314c}
+.focus-banner>p{grid-column:1 / -1;margin:0;color:#77798e;font-size:11px;line-height:1.6}
+.given-label{margin-top:4px}
+.tutor-feedback.correct{background:#eff9f4;color:#397b61}
+.tutor-feedback.incorrect,.tutor-feedback.partially_correct{background:#fff7e9;color:#94651f}
+.tutor-feedback.error{background:#fff0f0;color:#a34b4b}
+.tutor-feedback.notice{background:#f5f5fa;color:#77798e}
+.lesson-actions button:disabled,.solution-toggle:disabled{opacity:.55;cursor:not-allowed}
