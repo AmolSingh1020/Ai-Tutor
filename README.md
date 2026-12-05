@@ -56,7 +56,7 @@ POST to `/api/tutor` with a `problemId`, `action`, learner `message`, and the pr
 
 ## Mascot study buddy
 
-The mascot opens a guided study room with two modes:
+The mascot opens a guided study room with two modes. Tutor hints are deliberately short: Solve mode gives one specific clue and one next action (normally no more than 25 words); Analyse mode gives compact strengths, issues and one suggested improvement. Only the final worked-solution review may be longer:
 
 - **Solve the Question:** Start with a hint, then submit attempts. The tutor gives progressive hints and reveals a worked solution after three unsuccessful attempts.
 - **Analyse the Answer:** Submit the original question and your completed answer or code. The tutor checks correctness, identifies what is right, points out the first important error or omission, and suggests a specific improvement. You can submit revised versions for re-analysis.
