@@ -47,7 +47,7 @@ jobs:
             assert.ok(body.error.includes("GEMINI_API_KEY"));
             console.log("Mascot mentor imports, session guard and configuration response passed.");
           '
-      - name: Test mascot three-attempt policy and Binary Search coaching
+      - name: Test mascot three-attempt policy, solution review and Binary Search coaching
         run: |
           node --input-type=module -e '
             import assert from "node:assert/strict";
@@ -58,10 +58,17 @@ jobs:
             globalThis.fetch = async (url, options) => {
               const request = JSON.parse(options.body);
               const prompt = request.contents[0].parts[0].text;
-              prompts.push({ prompt, system: request.systemInstruction.parts[0].text });
-              const finalStage = prompt.includes("STAGE: The learner has now made three attempts");
+              prompts.push({
+                prompt,
+                system: request.systemInstruction.parts[0].text,
+                url: String(url),
+                maxOutputTokens: request.generationConfig.maxOutputTokens
+              });
+              const finalStage = prompt.includes("STAGE: This is the final review after three attempts");
+              // Deliberately simulate a model that incorrectly says the learner is correct
+              // on attempt 3. The server must still label this as solution review.
               const result = finalStage
-                ? { classification: "incorrect", message: "You have tried three times. Here is the full walkthrough.", misconception: "boundary update", solution: "1. Check the array is sorted.\n2. Calculate mid.\n3. Compare the midpoint and update the range.\n4. Repeat until found or the range is empty.", concept: "Binary Search halves the sorted search interval after each comparison." }
+                ? { classification: "correct", message: "You solved it!", misconception: "", solution: "1. Check that the array is sorted.\n2. Calculate mid.\n3. Compare the midpoint and update the range.\n4. Repeat until found or the range is empty.", concept: "Binary Search halves the sorted search interval after each comparison." }
                 : { classification: "incorrect", message: "Hint: show the current low, high and midpoint before deciding which half to remove.", misconception: "range tracking" };
               return new Response(JSON.stringify({
                 candidates: [{ content: { parts: [{ text: JSON.stringify(result) }] } }]
@@ -82,9 +89,12 @@ jobs:
               assert.equal(first.status, 200);
               assert.equal(first.body.attemptsUsed, 0);
               assert.equal(first.body.solutionReady, false);
+              assert.equal(first.body.outcome, "continue_attempts");
               assert.ok(first.body.sessionToken);
               assert.match(prompts[0].prompt, /BINARY SEARCH COACHING/);
               assert.match(prompts[0].system, /three genuine attempts/);
+              assert.ok(prompts[0].url.includes("gemini-3.5-flash-lite"));
+              assert.equal(prompts[0].maxOutputTokens, 320);
               let token = first.body.sessionToken;
               for (let attempt = 1; attempt <= 3; attempt += 1) {
                 const next = await call({
@@ -100,11 +110,17 @@ jobs:
                 if (attempt < 3) {
                   assert.equal(next.body.solutionReady, false);
                   assert.equal(next.body.solution, "");
+                  assert.equal(next.body.solved, false);
                   assert.match(next.body.message, /Hint/);
                 } else {
                   assert.equal(next.body.solutionReady, true);
+                  assert.equal(next.body.solved, false);
+                  assert.equal(next.body.outcome, "solution_revealed");
+                  assert.match(next.body.message, /not a mark that you solved it independently/);
+                  assert.doesNotMatch(next.body.message, /You solved it/);
                   assert.ok(next.body.solution.includes("Calculate mid"));
                   assert.ok(next.body.concept.includes("halves"));
+                  assert.equal(prompts[3].maxOutputTokens, 900);
                 }
               }
               const blocked = await call({
@@ -112,7 +128,7 @@ jobs:
                 work: "A fourth attempt", sessionToken: token
               });
               assert.equal(blocked.status, 409);
-              console.log("Three-attempt gate, hint-only first two attempts, final solution and Binary Search coaching passed.");
+              console.log("Three-attempt gate, low-latency model settings, false-positive protection and Binary Search coaching passed.");
             } finally {
               globalThis.fetch = originalFetch;
             }
