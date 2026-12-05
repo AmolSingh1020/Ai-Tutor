@@ -267,6 +267,15 @@ jobs:
               assert.equal(solve.status, 200);
               assert.ok(wordCount(solve.body.message) <= 28);
               assert.match(prompts[0], /one specific starting clue/);
+              const solveAttempt = await call({
+                action: "attempt", mode: "solve", subject: "Binary Search",
+                question: "How do I find 23 in this sorted array?",
+                work: "I will compare the target with the middle element.",
+                sessionToken: solve.body.sessionToken
+              });
+              assert.equal(solveAttempt.status, 200);
+              assert.ok(wordCount(solveAttempt.body.message) <= 28);
+              assert.match(prompts[1], /exactly one concrete clue in at most 25 words/);
               mode = "analyse";
               const analysis = await call({
                 action: "start", mode: "analyse", subject: "Mathematics",
@@ -278,7 +287,7 @@ jobs:
               assert.ok(wordCount(analysis.body.analysis.strengths) <= 16);
               assert.ok(wordCount(analysis.body.analysis.issues) <= 16);
               assert.ok(wordCount(analysis.body.analysis.nextStep) <= 16);
-              assert.match(prompts[1], /one short sentence each/);
+              assert.match(prompts[2], /one short sentence each/);
               console.log("Tutor hints and answer-analysis fields are compact and action-focused.");
             } finally {
               globalThis.fetch = originalFetch;
