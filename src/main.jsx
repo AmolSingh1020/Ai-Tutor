@@ -249,7 +249,7 @@ function App(){
      </div>
     </div>
     <div className="hero-panel home-demo-panel">
-     <div className="panel-top"><span className="panel-icon"><Target size={18}/></span><span>YOUR LEARNING LOOP</span><span className="live-pill"><span className="live-dot"/> LIVE PREVIEW</span></div>
+     <div className="panel-top"><span className="panel-icon"><Target size={18}/></span><span>YOUR LEARNING LOOP</span><span className="live-pill"><span className="live-dot"/> INTERACTIVE PREVIEW</span></div>
      <div className="hero-illustration"><img src="/images/learning-illustration.svg" alt="A book, laptop, globe, atom, plant and light bulb representing different subjects"/><div><b>Curiosity has no subject limits.</b><span>Explore code, maths, science, languages and more.</span></div></div>
      <div className="home-preview-tabs" role="tablist" aria-label="Preview learning modes">
       <button type="button" role="tab" aria-selected={homePreviewMode==='solve'} className={homePreviewMode==='solve'?'active':''} onClick={()=>{setHomePreviewMode('solve');setHomePreviewStep(0);}}>Solve the question</button>
