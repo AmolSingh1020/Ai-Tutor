@@ -37,13 +37,19 @@ function App(){
  const [feedbackKind,setFeedbackKind]=useState('');
  const [problemSolved,setProblemSolved]=useState(false);
  const [mentorOpen,setMentorOpen]=useState(false);
+ const [mentorStarted,setMentorStarted]=useState(false);
  const [mentorQuestion,setMentorQuestion]=useState('');
  const [mentorWork,setMentorWork]=useState('');
+ const [mentorAttempt,setMentorAttempt]=useState('');
  const [mentorSubject,setMentorSubject]=useState('General');
  const [mentorBusy,setMentorBusy]=useState(false);
  const [mentorToken,setMentorToken]=useState(null);
  const [mentorMessages,setMentorMessages]=useState([]);
  const [mentorError,setMentorError]=useState('');
+ const [mentorAttempts,setMentorAttempts]=useState(0);
+ const [mentorSolved,setMentorSolved]=useState(false);
+ const [mentorSolution,setMentorSolution]=useState('');
+ const [mentorConcept,setMentorConcept]=useState('');
  const topicOptions=useMemo(()=>selectedCourse==='all'?[]:[...new Set(problems.filter(p=>p.course===selectedCourse).map(p=>p.topic))],[selectedCourse]);
  const filtered=useMemo(()=>problems.filter(p=>(selectedCourse==='all'||p.course===selectedCourse)&&(selectedTopic==='all'||p.topic===selectedTopic)&&(!query||[p.title,p.topic,p.prompt,p.learningObjective].join(' ').toLowerCase().includes(query.toLowerCase()))),[selectedCourse,selectedTopic,query]);
  const current=problems.find(p=>p.id===activeProblem);
@@ -71,14 +77,51 @@ function App(){
  function checkAnswer(){return tutorRequest('attempt');}
  function requestHint(){return tutorRequest('hint');}
  function requestSolution(){if(showSolution){setShowSolution(false);return;}return tutorRequest('solution');}
- async function sendMentorMessage(){
+ async function startMentorSession(){
   const question=mentorQuestion.trim();
   if(!question||mentorBusy)return;
-  const work=mentorWork.trim();
-  const visibleText=work?question+'\n\nWhat I tried / code / error:\n'+work:question;
-  setMentorMessages(items=>[...items,{role:'student',text:visibleText}]);
-  setMentorQuestion('');
-  setMentorWork('');
+  const initialWork=mentorWork.trim();
+  setMentorError('');
+  setMentorBusy(true);
+  setMentorMessages([]);
+  try{
+   const res=await fetch('/api/mentor',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+     action:'start',
+     subject:mentorSubject,
+     topic:current?current.topic+' — '+current.title:'',
+     question,
+     work:initialWork,
+     sessionToken:null
+    })
+   });
+   const raw=await res.text();
+   let data={};
+   try{data=raw?JSON.parse(raw):{};}catch{}
+   if(!res.ok)throw new Error(data.error||'Study buddy returned HTTP '+res.status+'. Please try again.');
+   if(!data.message||!data.sessionToken)throw new Error('The study buddy returned an incomplete reply. Please try again.');
+   setMentorToken(data.sessionToken);
+   setMentorStarted(true);
+   setMentorAttempts(data.attemptsUsed||0);
+   setMentorMessages([
+    {role:'student',text:'My question: '+question+(initialWork?'\n\nWhat I have tried: '+initialWork:'')},
+    {role:'mentor',text:data.message}
+   ]);
+   setMentorQuestion(question);
+   setMentorWork('');
+  }catch(error){
+   setMentorError(error.message||'Could not connect to the study buddy. Please try again.');
+  }finally{
+   setMentorBusy(false);
+  }
+ }
+ async function submitMentorAttempt(){
+  const attempt=mentorAttempt.trim();
+  if(!attempt||mentorBusy||mentorSolved)return;
+  setMentorMessages(items=>[...items,{role:'student',text:attempt}]);
+  setMentorAttempt('');
   setMentorError('');
   setMentorBusy(true);
   try{
@@ -86,10 +129,11 @@ function App(){
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({
+     action:'attempt',
      subject:mentorSubject,
      topic:current?current.topic+' — '+current.title:'',
-     question,
-     work,
+     question:mentorQuestion,
+     work:attempt,
      sessionToken:mentorToken
     })
    });
@@ -97,9 +141,20 @@ function App(){
    let data={};
    try{data=raw?JSON.parse(raw):{};}catch{}
    if(!res.ok)throw new Error(data.error||'Study buddy returned HTTP '+res.status+'. Please try again.');
-   if(!data.message)throw new Error('The study buddy returned an empty reply. Please try again.');
    setMentorToken(data.sessionToken||null);
-   setMentorMessages(items=>[...items,{role:'mentor',text:data.message}]);
+   setMentorAttempts(data.attemptsUsed||mentorAttempts+1);
+   if(data.solutionReady){
+    setMentorMessages(items=>[...items,{role:'mentor',text:data.message||'You have made three attempts. Let us review the complete worked solution.'},{role:'solution',text:data.solution||'The worked solution was not returned. Please start a new session or try again.'}]);
+    setMentorSolution(data.solution||'');
+    setMentorConcept(data.concept||'');
+    setMentorSolved(true);
+   }else{
+    setMentorMessages(items=>[...items,{role:'mentor',text:data.message}]);
+    if(data.solved){
+     setMentorSolved(true);
+     setMentorMessages(items=>[...items,{role:'mentor',text:'You solved it before the final attempt. Nice work! You can start a new question whenever you are ready.'}]);
+    }
+   }
   }catch(error){
    setMentorError(error.message||'Could not connect to the study buddy. Please try again.');
   }finally{
@@ -107,11 +162,17 @@ function App(){
   }
  }
  function resetMentor(){
-  setMentorMessages([]);
-  setMentorToken(null);
-  setMentorError('');
+  setMentorStarted(false);
   setMentorQuestion('');
   setMentorWork('');
+  setMentorAttempt('');
+  setMentorToken(null);
+  setMentorMessages([]);
+  setMentorError('');
+  setMentorAttempts(0);
+  setMentorSolved(false);
+  setMentorSolution('');
+  setMentorConcept('');
  }
  function finish(){if(!done.includes(current.id))setDone(d=>[...d,current.id]);setScreen('library');setActiveProblem(null);}
  return <div className="app-shell">
@@ -126,32 +187,82 @@ function App(){
   {screen==='progress'&&<main className="page progress-page"><span className="section-kicker">YOUR LEARNING JOURNEY</span><h1>Every attempt counts.</h1><p className="lesson-intro">Your progress is saved during this session on this device.</p><div className="progress-overview"><div><span className="progress-number">{completedCount}</span><b>Problems reviewed</b><small>out of {problems.length} across 12 subjects</small></div><div><span className="progress-number">{Math.round(completedCount/problems.length*100)}%</span><b>Library progress</b><small>Keep practising one concept at a time</small></div></div><h2>Continue learning</h2><div className="problem-list">{problems.filter(p=>!done.includes(p.id)).slice(0,3).map(p=><article className="problem-card" key={p.id}><div className="problem-icon lavender"><Code2 size={20}/></div><div className="problem-info"><h3>{p.title}</h3><p>{p.topic} · {courses.find(c=>c.id===p.course).name}</p></div><button className="start-problem" onClick={()=>openProblem(p)}>Continue <ArrowRight size={15}/></button></article>)}</div></main>}
   <footer className="footer"><span className="footer-brand">mind<span>bridge</span></span><span>Teach, don't tell.</span><span>Learning is a process, not a race.</span></footer>
   <div className="mentor-widget">
-   {mentorOpen&&<section className="mentor-panel" role="dialog" aria-label="Mindbridge study buddy">
-    <div className="mentor-panel-head">
-     <img src="/images/mindbridge-mascot.svg" alt="" />
-     <div><b>Your Mindbridge buddy</b><small>Hints, not complete answers</small></div>
-     <button type="button" className="mentor-close" onClick={()=>setMentorOpen(false)} aria-label="Close study buddy">×</button>
-    </div>
-    <div className="mentor-intro">Bring me a question you're stuck on, your code, or an error message. I'll help you find the next step without doing the work for you.</div>
-    <div className="mentor-thread" aria-live="polite">
-     {mentorMessages.length===0&&<div className="mentor-bubble mentor-reply">Hi! What are you finding tricky today? Choose a subject, describe the issue, and tell me what you've tried.</div>}
-     {mentorMessages.map((item,i)=><div key={i} className={'mentor-bubble '+(item.role==='student'?'mentor-student':'mentor-reply')}>{item.text}</div>)}
-     {mentorBusy&&<div className="mentor-bubble mentor-reply mentor-thinking">Thinking of a helpful hint…</div>}
-     {mentorError&&<div className="mentor-error">{mentorError}</div>}
-    </div>
-    <form className="mentor-compose" onSubmit={event=>{event.preventDefault();sendMentorMessage();}}>
-     <label htmlFor="mentor-subject">Subject</label>
-     <select id="mentor-subject" value={mentorSubject} onChange={event=>setMentorSubject(event.target.value)}>
-      <option>General</option><option>Programming</option><option>Python</option><option>Java</option><option>C++</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>History</option><option>Geography</option><option>English</option><option>Data Structures</option><option>Algorithms</option>
-     </select>
-     <label htmlFor="mentor-question">What's confusing you?</label>
-     <textarea id="mentor-question" rows="3" value={mentorQuestion} onChange={event=>setMentorQuestion(event.target.value)} placeholder="Paste your own question, describe the issue, or tell me what isn't making sense…" />
-     <details className="mentor-extra"><summary>Add your attempt, code or error (optional)</summary><textarea rows="3" value={mentorWork} onChange={event=>setMentorWork(event.target.value)} placeholder="What have you tried? Paste the relevant code, working or error message…" /></details>
-     <button className="mentor-send" type="submit" disabled={mentorBusy||!mentorQuestion.trim()}>{mentorBusy?'Finding a hint…':'Help me think it through'} <ArrowRight size={15}/></button>
-     <div className="mentor-compose-foot"><span>I'll guide you; I won't give away the whole answer.</span><button type="button" onClick={resetMentor}>New chat</button></div>
-    </form>
-   </section>}
-   <button className={'mentor-launcher '+(mentorOpen?'mentor-launcher-open':'')} type="button" onClick={()=>setMentorOpen(open=>!open)} aria-label={mentorOpen?'Close study buddy':'Ask your questions here'}>
+   {mentorOpen&&<div className="mentor-overlay" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setMentorOpen(false);}}>
+    <section className="mentor-panel" role="dialog" aria-modal="true" aria-label="Mindbridge guided study room">
+     <header className="mentor-panel-head">
+      <img src="/images/mindbridge-mascot.svg" alt="" />
+      <div className="mentor-heading-copy"><b>Your Mindbridge study room</b><small>Try it. Get a hint. Try again. Learn the idea.</small></div>
+      <div className="mentor-head-status"><span className="mentor-status-dot"/> {mentorStarted?'GUIDED SESSION':'READY TO HELP'}</div>
+      <button type="button" className="mentor-close" onClick={()=>setMentorOpen(false)} aria-label="Close study room">×</button>
+     </header>
+     {!mentorStarted?<div className="mentor-start-layout">
+      <div className="mentor-start-main">
+       <span className="mentor-kicker">YOUR QUESTION, YOUR JOURNEY</span>
+       <h2>What are you stuck on?</h2>
+       <p>Bring any question, code issue, calculation or concept. Your buddy will help you work through it rather than doing it for you.</p>
+       <form className="mentor-start-form" onSubmit={event=>{event.preventDefault();startMentorSession();}}>
+        <label htmlFor="mentor-subject">Choose a subject</label>
+        <select id="mentor-subject" value={mentorSubject} onChange={event=>setMentorSubject(event.target.value)}>
+         <option>General</option><option>Programming</option><option>Python</option><option>Java</option><option>C++</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>History</option><option>Geography</option><option>English</option><option>Data Structures</option><option>Algorithms</option><option>Binary Search</option>
+        </select>
+        <label htmlFor="mentor-question">Your question or problem</label>
+        <textarea id="mentor-question" rows="4" value={mentorQuestion} onChange={event=>setMentorQuestion(event.target.value)} placeholder="Paste the question, describe what you are trying to do, or explain the concept that is confusing you…" />
+        <label htmlFor="mentor-work">What have you tried so far? <span>(optional)</span></label>
+        <textarea id="mentor-work" rows="3" value={mentorWork} onChange={event=>setMentorWork(event.target.value)} placeholder="Add your attempt, code, calculation or error message…" />
+        {mentorError&&<div className="mentor-error">{mentorError}</div>}
+        <button className="mentor-send mentor-start-button" type="submit" disabled={mentorBusy||!mentorQuestion.trim()}>{mentorBusy?'Preparing your study room…':'Start guided practice'} <ArrowRight size={16}/></button>
+       </form>
+      </div>
+      <aside className="mentor-start-aside">
+       <img src="/images/mindbridge-mascot.svg" alt="Mindbridge owl study buddy" />
+       <h3>I'll guide. You do the thinking.</h3>
+       <p>You'll get a hint after each attempt. The full explanation appears after three tries if you are still stuck.</p>
+       <div className="mentor-attempt-preview"><span>1</span><span>2</span><span>3</span></div>
+       <small>Three attempts before the worked solution</small>
+      </aside>
+     </div>:<div className="mentor-room">
+      <section className="mentor-conversation">
+       <div className="mentor-conversation-bar">
+        <div><b>Let's solve it together</b><small>{mentorSubject}{current?' · '+current.topic:''}</small></div>
+        <button type="button" className="mentor-reset" onClick={resetMentor}>New question</button>
+       </div>
+       <div className="mentor-thread" aria-live="polite">
+        {mentorMessages.map((item,i)=><div key={i} className={'mentor-message-row '+(item.role==='student'?'from-student':'from-mentor')}>
+         {item.role!=='student'&&<img className="mentor-message-avatar" src="/images/mindbridge-mascot.svg" alt="Study buddy"/>}
+         <div className={'mentor-bubble '+(item.role==='student'?'mentor-student':item.role==='solution'?'mentor-solution':'mentor-reply')}>
+          {item.role==='solution'&&<b className="mentor-solution-label">WORKED SOLUTION</b>}
+          <span>{item.text}</span>
+         </div>
+        </div>)}
+        {mentorBusy&&<div className="mentor-message-row from-mentor"><img className="mentor-message-avatar" src="/images/mindbridge-mascot.svg" alt=""/><div className="mentor-bubble mentor-reply mentor-thinking">Thinking through your attempt…</div></div>}
+        {mentorError&&<div className="mentor-error">{mentorError}</div>}
+        {mentorSolved&&mentorConcept&&<div className="mentor-concept-card"><b>Key idea to remember</b><p>{mentorConcept}</p></div>}
+       </div>
+       <form className="mentor-attempt-form" onSubmit={event=>{event.preventDefault();submitMentorAttempt();}}>
+        <div className="mentor-attempt-label"><label htmlFor="mentor-attempt">{mentorSolved?'Session complete':'Your next attempt'}</label><span>{mentorSolved?'Start a new question to keep learning':('Attempt '+Math.min(mentorAttempts+1,3)+' of 3')}</span></div>
+        <textarea id="mentor-attempt" rows="3" value={mentorAttempt} onChange={event=>setMentorAttempt(event.target.value)} disabled={mentorSolved||mentorBusy} placeholder={mentorSolved?'Your worked explanation is shown above.':'Show your next step, working, code change or reasoning here…'} />
+        <div className="mentor-attempt-actions">
+         <span>Try to explain your thinking. A partial attempt is welcome.</span>
+         <button className="mentor-send" type="submit" disabled={mentorBusy||mentorSolved||!mentorAttempt.trim()}>{mentorBusy?'Checking…':'Submit attempt'} <ArrowRight size={15}/></button>
+        </div>
+       </form>
+      </section>
+      <aside className="mentor-progress-side">
+       <div className="mentor-side-question"><span className="mentor-kicker">QUESTION</span><h3>Your challenge</h3><p>{mentorQuestion}</p></div>
+       <div className="mentor-progress-card">
+        <span className="mentor-kicker">YOUR ATTEMPTS</span>
+        <div className="mentor-progress-number"><b>{mentorAttempts}</b><span>/ 3</span></div>
+        <div className="mentor-progress-track"><i style={{width:(Math.min(mentorAttempts/3,1)*100)+'%'}}/></div>
+        <div className="mentor-step-list">
+         {[1,2,3].map(n=><div key={n} className={mentorAttempts>=n?'mentor-step-done':''}><span>{mentorAttempts>=n?'✓':n}</span><div><b>{n===1?'First attempt':n===2?'Second attempt':'Final attempt'}</b><small>{n<3?'A hint follows your attempt':'The worked explanation follows if you are still stuck'}</small></div></div>)}
+        </div>
+       </div>
+       <div className="mentor-side-note"><img src="/images/mindbridge-mascot.svg" alt=""/><div><b>Remember</b><p>Wrong turns are useful. Each hint will help you decide what to try next.</p></div></div>
+      </aside>
+     </div>}
+    </section>
+   </div>}
+   <button className={'mentor-launcher '+(mentorOpen?'mentor-launcher-open':'')} type="button" onClick={()=>setMentorOpen(open=>!open)} aria-label={mentorOpen?'Close study room':'Ask your questions here'}>
     <img src="/images/mindbridge-mascot.svg" alt="" />
     <span className="mentor-callout">{mentorOpen?'Close helper':'Ask your queries here!'}</span>
    </button>
