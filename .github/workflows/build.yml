@@ -20,5 +20,13 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check server-side JavaScript syntax
+        run: |
+          node --check lib/flow.js
+          node --check lib/security.js
+          node --check lib/tutor-problems.js
+          node --check lib/tutor-handler.js
+          node --check netlify/functions/tutor.mjs
+          node --check api/tutor.js
       - name: Build the website
         run: npm run build
