@@ -20,10 +20,43 @@ const courses = [
   { id:'binary', name:'Binary Search', group:'Algorithms', level:'Beginner', lessons:10, icon:'⌕', description:'Master midpoint logic and search ranges', topics:['Sorted input','Midpoint calculation','Range updates','Tracing','Not found','Duplicates','Time complexity','Debugging'], color:'mint' }
 ];
 
+const homeBinaryArray = [3, 7, 12, 18, 23, 29, 34, 41, 56, 68, 75];
+const homeBinaryTrace = [
+  {
+    low: 0, high: 10, mid: 5, found: false,
+    title: "Start with the middle",
+    description: "The middle value is 29. Since 29 is smaller than 41, keep the right half.",
+    code: "low = mid + 1",
+    comparison: "29 < 41 · move right"
+  },
+  {
+    low: 6, high: 10, mid: 8, found: false,
+    title: "Narrow the range",
+    description: "The new middle value is 56. It is greater than 41, so keep the left part of this range.",
+    code: "high = mid - 1",
+    comparison: "56 > 41 · move left"
+  },
+  {
+    low: 6, high: 7, mid: 6, found: false,
+    title: "Check the remaining values",
+    description: "The middle value is 34. It is smaller than 41, so move the lower boundary forward.",
+    code: "low = mid + 1",
+    comparison: "34 < 41 · move right"
+  },
+  {
+    low: 7, high: 7, mid: 7, found: true,
+    title: "Target found!",
+    description: "The middle value is 41, which matches the target. Binary Search found it at index 7.",
+    code: "arr[mid] === target",
+    comparison: "41 = 41 · found at index 7"
+  }
+];
+
 function App(){
  const [screen,setScreen]=useState('home');
  const [homePreviewMode,setHomePreviewMode]=useState('solve');
  const [homePreviewStep,setHomePreviewStep]=useState(0);
+ const [homeTracePlaying,setHomeTracePlaying]=useState(false);
  const [selectedCourse,setSelectedCourse]=useState('all');
  const [selectedTopic,setSelectedTopic]=useState('all');
  const [activeProblem,setActiveProblem]=useState(null);
@@ -67,6 +100,20 @@ function App(){
   window.scrollTo(0,0);
  }
  const completedCount=done.length;
+ const activeHomeTrace=homeBinaryTrace[homePreviewStep]||homeBinaryTrace[0];
+ useEffect(()=>{
+  if(!homeTracePlaying||screen!=='home'||homePreviewMode!=='solve')return;
+  const timer=window.setInterval(()=>{
+   setHomePreviewStep(step=>{
+    if(step>=homeBinaryTrace.length-1){
+     setHomeTracePlaying(false);
+     return 0;
+    }
+    return step+1;
+   });
+  },1750);
+  return ()=>window.clearInterval(timer);
+ },[homeTracePlaying,screen,homePreviewMode]);
  useLayoutEffect(()=>{
   // Each destination screen starts at its heading rather than retaining the
   // previous page's scroll position (notably the subject list).
@@ -252,32 +299,35 @@ function App(){
      <div className="panel-top"><span className="panel-icon"><Target size={18}/></span><span>YOUR LEARNING LOOP</span><span className="live-pill"><span className="live-dot"/> INTERACTIVE PREVIEW</span></div>
      <div className="hero-illustration"><img src="/images/learning-illustration.svg" alt="A book, laptop, globe, atom, plant and light bulb representing different subjects"/><div><b>Curiosity has no subject limits.</b><span>Explore code, maths, science, languages and more.</span></div></div>
      <div className="home-preview-tabs" role="tablist" aria-label="Preview learning modes">
-      <button type="button" role="tab" aria-selected={homePreviewMode==='solve'} className={homePreviewMode==='solve'?'active':''} onClick={()=>{setHomePreviewMode('solve');setHomePreviewStep(0);}}>Solve the question</button>
-      <button type="button" role="tab" aria-selected={homePreviewMode==='analyse'} className={homePreviewMode==='analyse'?'active':''} onClick={()=>{setHomePreviewMode('analyse');setHomePreviewStep(0);}}>Analyse an answer</button>
+      <button type="button" role="tab" aria-selected={homePreviewMode==='solve'} className={homePreviewMode==='solve'?'active':''} onClick={()=>{setHomePreviewMode('solve');setHomePreviewStep(0);setHomeTracePlaying(false);}}>Solve the question</button>
+      <button type="button" role="tab" aria-selected={homePreviewMode==='analyse'} className={homePreviewMode==='analyse'?'active':''} onClick={()=>{setHomePreviewMode('analyse');setHomePreviewStep(0);setHomeTracePlaying(false);}}>Analyse an answer</button>
      </div>
      {homePreviewMode==='solve'?<div className="home-preview-stage" key={'solve-'+homePreviewStep}>
-      <div className="home-preview-meta"><span> BINARY SEARCH · GUIDED HINT</span><span>{homePreviewStep+1} / 3</span></div>
-      <h3>{[
-       'Start with the middle',
-       'Compare before moving',
-       'Narrow the search range'
-      ][homePreviewStep]}</h3>
-      <p>{[
-       'For a sorted array, compare the target with the value at the middle index.',
-       'If the middle value is smaller than the target, the target must be to its right.',
-       'Discard the half you no longer need, then calculate a new midpoint.'
-      ][homePreviewStep]}</p>
-      <div className="home-code-chip">{[
-       'mid = (low + high) // 2',
-       'low = mid + 1',
-       'low = 5   ·   high = 8'
-      ][homePreviewStep]}</div>
-      <div className="home-preview-controls">
-       <button type="button" className="preview-arrow" disabled={homePreviewStep===0} onClick={()=>setHomePreviewStep(step=>Math.max(0,step-1))} aria-label="Previous hint"><ArrowLeft size={15}/></button>
-       <div className="preview-dots" aria-label={'Preview step '+(homePreviewStep+1)+' of 3'}>
-        {[0,1,2].map(step=><button key={step} type="button" aria-label={'Show hint '+(step+1)} aria-current={homePreviewStep===step?'step':undefined} className={homePreviewStep===step?'active':''} onClick={()=>setHomePreviewStep(step)}/>)}
+      <div className="home-preview-meta"><span>BINARY SEARCH · LIVE TRACE</span><span>{homePreviewStep+1} / {homeBinaryTrace.length}</span></div>
+      <div className="home-binary-demo" key={'binary-'+homePreviewStep}>
+       <div className="home-binary-target"><span>SEARCHING FOR</span><b>41</b><small>{activeHomeTrace.comparison}</small></div>
+       <div className="home-binary-array" aria-label="Binary Search array with moving boundaries">
+        {homeBinaryArray.map((value,index)=>{
+         const active=index>=activeHomeTrace.low&&index<=activeHomeTrace.high;
+         const midpoint=index===activeHomeTrace.mid;
+         const found=activeHomeTrace.found&&midpoint;
+         return <div key={value} className={'home-binary-cell '+(active?'in-range':'out-range')+(midpoint?' is-mid':'')+(found?' is-found':'')}>
+          <small>{index}</small><b>{value}</b><em>{midpoint?(found?'FOUND':'MID'):index===activeHomeTrace.low?'LOW':index===activeHomeTrace.high?'HIGH':''}</em>
+         </div>;
+        })}
        </div>
-       <button type="button" className="preview-arrow next" onClick={()=>setHomePreviewStep(step=>(step+1)%3)} aria-label="Next hint"><ArrowRight size={15}/></button>
+       <div className="home-binary-bounds"><span>LOW <b>{activeHomeTrace.low}</b></span><span>MID <b>{activeHomeTrace.mid}</b></span><span>HIGH <b>{activeHomeTrace.high}</b></span></div>
+      </div>
+      <h3>{activeHomeTrace.title}</h3>
+      <p>{activeHomeTrace.description}</p>
+      <div className="home-code-chip">{activeHomeTrace.code}</div>
+      <div className="home-preview-controls">
+       <button type="button" className="preview-arrow" disabled={homePreviewStep===0} onClick={()=>{setHomeTracePlaying(false);setHomePreviewStep(step=>Math.max(0,step-1));}} aria-label="Previous search step"><ArrowLeft size={15}/></button>
+       <div className="preview-dots" aria-label={'Preview step '+(homePreviewStep+1)+' of '+homeBinaryTrace.length}>
+        {homeBinaryTrace.map((step,index)=><button key={index} type="button" aria-label={'Show search step '+(index+1)} aria-current={homePreviewStep===index?'step':undefined} className={homePreviewStep===index?'active':''} onClick={()=>{setHomeTracePlaying(false);setHomePreviewStep(index);}}/>)}
+       </div>
+       <button type="button" className="preview-arrow next" onClick={()=>{setHomeTracePlaying(false);setHomePreviewStep(step=>(step+1)%homeBinaryTrace.length);}} aria-label="Next search step"><ArrowRight size={15}/></button>
+       <button type="button" className={'home-trace-play '+(homeTracePlaying?'is-playing':'')} onClick={()=>{if(homeTracePlaying){setHomeTracePlaying(false);}else{setHomePreviewStep(0);setHomeTracePlaying(true);}}}><span>{homeTracePlaying?'Pause':'Play trace'}</span>{homeTracePlaying?<span className="play-pause-icon">Ⅱ</span>:<Play size={12}/>}</button>
       </div>
       <button type="button" className="preview-try-link" onClick={()=>showLibrary('binary')}>Try a Binary Search problem <ChevronRight size={14}/></button>
      </div>:<div className="home-preview-stage analysis-preview" key="analyse-preview">
