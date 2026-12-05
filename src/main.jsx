@@ -59,7 +59,7 @@ function App(){
   if(action==='attempt'&&!response.trim()){setFeedback('Write down your thinking first. An incomplete attempt is a useful starting point.');setFeedbackKind('notice');return;}
   setBusy(true);setFeedback('');setFeedbackKind('');
   try{
-   const res=await fetch('/.netlify/functions/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({problemId:current.id,action,message:response,sessionToken})});
+   const res=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({problemId:current.id,action,message:response,sessionToken})});
    const data=await res.json().catch(()=>({}));
    if(!res.ok)throw new Error(data.error||'The tutor could not respond. Please try again.');
    setSessionToken(data.sessionToken||null);
