@@ -69,4 +69,4 @@ Supported actions are `attempt`, `hint`, and `solution`. Send the `sessionToken`
 - The library is a small starter set, not yet a comprehensive curriculum for every grade and syllabus.
 - Gemini evaluates free-text explanations, so its assessment may occasionally need correction.
 - Progress is currently held in the browser session; student accounts and persistent cross-device progress are not implemented.
-- A production AI response requires a valid Gemini key and a working serverless deployment.
+- A production AI response requires a valid Gemini key, a session secret and a working serverless deployment. The tutor endpoint returns actionable configuration errors and logs provider failures without logging credentials.
