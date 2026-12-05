@@ -133,6 +133,97 @@ jobs:
               globalThis.fetch = originalFetch;
             }
           '
+      - name: Test answer-analysis mode and signed session separation
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            process.env.SESSION_SECRET = "mindbridge-ci-test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
+            process.env.GEMINI_API_KEY = "ci-test-key";
+            const originalFetch = globalThis.fetch;
+            const prompts = [];
+            let callNumber = 0;
+            globalThis.fetch = async (url, options) => {
+              callNumber += 1;
+              const request = JSON.parse(options.body);
+              prompts.push(request.contents[0].parts[0].text);
+              const result = callNumber === 1
+                ? {
+                    classification: "partially_correct",
+                    message: "Your formula is right, but you have not applied it to the final step.",
+                    misconception: "incomplete calculation",
+                    verdict: "Partially correct",
+                    strengths: "You selected the correct formula.",
+                    issues: "The substitution is incomplete.",
+                    nextStep: "Substitute the values and simplify the result."
+                  }
+                : {
+                    classification: "correct",
+                    message: "Your revised working is now complete and correct.",
+                    misconception: "",
+                    verdict: "Correct",
+                    strengths: "You applied the formula and checked the result.",
+                    issues: "",
+                    nextStep: "Keep showing units in future answers."
+                  };
+              return new Response(JSON.stringify({
+                candidates: [{ content: { parts: [{ text: JSON.stringify(result) }] } }]
+              }), { status: 200, headers: { "content-type": "application/json" } });
+            };
+            try {
+              const { handleMentorRequest } = await import("./lib/mentor-handler.js");
+              const call = async body => {
+                const response = await handleMentorRequest(new Request("https://example.test/api/mentor", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify(body)
+                }));
+                return { status: response.status, body: await response.json() };
+              };
+              const question = "A cyclist travels 120 metres in 10 seconds. Calculate average speed.";
+              const first = await call({
+                action: "start",
+                mode: "analyse",
+                subject: "Physics",
+                question,
+                work: "Speed = distance / time = 120 /"
+              });
+              assert.equal(first.status, 200);
+              assert.equal(first.body.mode, "analyse");
+              assert.equal(first.body.attemptsUsed, 1);
+              assert.equal(first.body.solved, false);
+              assert.equal(first.body.solutionReady, false);
+              assert.equal(first.body.analysis.verdict, "Partially correct");
+              assert.match(first.body.analysis.strengths, /correct formula/);
+              assert.match(first.body.analysis.issues, /incomplete/);
+              assert.match(prompts[0], /MODE: ANALYSE THE ANSWER/);
+              assert.match(prompts[0], /LEARNER SUBMISSION/);
+              const revised = await call({
+                action: "attempt",
+                mode: "analyse",
+                subject: "Physics",
+                question,
+                work: "Speed = 120 m / 10 s = 12 m/s",
+                sessionToken: first.body.sessionToken
+              });
+              assert.equal(revised.status, 200);
+              assert.equal(revised.body.attemptsUsed, 2);
+              assert.equal(revised.body.solved, true);
+              assert.equal(revised.body.analysis.verdict, "Correct");
+              assert.equal(revised.body.solutionReady, false);
+              const modeSwitch = await call({
+                action: "attempt",
+                mode: "solve",
+                subject: "Physics",
+                question,
+                work: "another answer",
+                sessionToken: revised.body.sessionToken
+              });
+              assert.equal(modeSwitch.status, 409);
+              console.log("Answer analysis evaluates submitted work, guides revision and preserves mode-bound signed sessions.");
+            } finally {
+              globalThis.fetch = originalFetch;
+            }
+          '
       - name: Accept common Gemini hint labels
         run: |
           node --input-type=module -e '
