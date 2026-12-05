@@ -28,5 +28,35 @@ jobs:
           node --check lib/tutor-handler.js
           node --check netlify/functions/tutor.mjs
           node --check api/tutor.js
+      - name: Verify question bank and tutor imports
+        run: |
+          node --input-type=module -e '
+            import { problems } from "./src/data/problems.js";
+            import { tutorProblems } from "./lib/tutor-problems.js";
+            const counts = Object.groupBy(problems, p => p.course);
+            if (problems.length !== 120) throw new Error("Expected 120 questions, found " + problems.length);
+            for (const [course, items] of Object.entries(counts)) {
+              if (items.length !== 10) throw new Error(course + " has " + items.length + " questions, not 10");
+            }
+            if (Object.keys(tutorProblems).length !== 120) throw new Error("Tutor registry does not cover all questions");
+            console.log("Verified 120 questions across " + Object.keys(counts).length + " subjects.");
+          '
+      - name: Smoke-test tutor configuration response
+        run: |
+          node --input-type=module -e '
+            delete process.env.GEMINI_API_KEY;
+            process.env.SESSION_SECRET = "mindbridge-ci-test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
+            const { handleTutorRequest } = await import("./lib/tutor-handler.js");
+            const response = await handleTutorRequest(new Request("https://example.test/api/tutor", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ problemId: "python-01", action: "attempt", message: "test attempt" })
+            }));
+            const body = await response.json();
+            if (response.status !== 503 || !body.error?.includes("GEMINI_API_KEY")) {
+              throw new Error("Tutor API smoke test failed: " + JSON.stringify({ status: response.status, body }));
+            }
+            console.log("Tutor handler imports, problem lookup and configuration guard passed.");
+          '
       - name: Build the website
         run: npm run build
