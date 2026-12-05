@@ -92,7 +92,7 @@ jobs:
               assert.equal(first.body.outcome, "continue_attempts");
               assert.ok(first.body.sessionToken);
               assert.match(prompts[0].prompt, /BINARY SEARCH CHECKS/);
-              assert.match(prompts[0].system, /three genuine attempts/);
+              assert.match(prompts[0].system, /SOLVE MODE/);
               assert.ok(prompts[0].url.includes("gemini-3.5-flash-lite"));
               assert.equal(prompts[0].maxOutputTokens, 320);
               let token = first.body.sessionToken;
