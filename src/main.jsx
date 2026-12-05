@@ -1,163 +1,61 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import {
-  ArrowLeft, ArrowRight, BookOpen, BrainCircuit, Check, ChevronRight,
-  CircleHelp, Compass, Lightbulb, RotateCcw, Sparkles, Target, Trophy
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, BrainCircuit, Check, ChevronRight, Code2, Compass, Lightbulb, Play, RotateCcw, Search, Sparkles, Target, Trophy } from 'lucide-react';
 import './styles.css';
 
-const values = [3, 8, 12, 17, 23, 31, 38, 42, 56];
-const steps = [
-  { low: 0, high: 8, mid: 4, value: 23, direction: 'right', explanation: '23 is smaller than 31. Because the array is sorted, every number to the left of 23 is also too small. We can safely ignore that half.' },
-  { low: 5, high: 8, mid: 6, value: 38, direction: 'left', explanation: '38 is larger than 31. Everything to the right of 38 is too large, so we can ignore that half and keep searching to the left.' },
-  { low: 5, high: 5, mid: 5, value: 31, direction: 'found', explanation: 'You found 31! The target is at index 5. Binary Search found it in just 3 inspections.' }
+const courses = [
+  { id:'python', name:'Python', group:'Programming', level:'Beginner', lessons:3, icon:'🐍', description:'Variables, conditions and loops', topics:['Variables & data types','Conditions','Loops'], color:'lavender' },
+  { id:'java', name:'Java', group:'Programming', level:'Beginner', lessons:2, icon:'☕', description:'Build logic with Java fundamentals', topics:['Conditions','Methods'], color:'peach' },
+  { id:'cpp', name:'C++', group:'Programming', level:'Beginner', lessons:2, icon:'⚙️', description:'Understand arrays and core syntax', topics:['Arrays','Loops'], color:'blue' },
+  { id:'math', name:'Mathematics', group:'Mathematics', level:'Beginner', lessons:2, icon:'∑', description:'Algebra and mathematical reasoning', topics:['Linear equations','Percentages'], color:'mint' },
+  { id:'dsa', name:'Data Structures', group:'Computer Science', level:'Beginner', lessons:2, icon:'🧩', description:'Learn how data is organised', topics:['Stacks','Arrays'], color:'peach' },
+  { id:'algo', name:'Algorithms', group:'Computer Science', level:'Beginner', lessons:2, icon:'⌘', description:'Solve problems step by step', topics:['Binary Search','Problem solving'], color:'lavender' }
 ];
 
-function App() {
-  const [screen, setScreen] = useState('welcome');
-  const [stepIndex, setStepIndex] = useState(0);
-  const [chosenMid, setChosenMid] = useState(null);
-  const [feedback, setFeedback] = useState('');
-  const [completed, setCompleted] = useState(false);
-  const step = steps[stepIndex];
-  const progress = completed ? 100 : Math.round((stepIndex / steps.length) * 100);
-  const visibleIndices = useMemo(
-    () => values.map((_, i) => i).filter(i => i >= step.low && i <= step.high),
-    [step]
-  );
+const problems = [
+ {id:'py-1',course:'python',topic:'Variables & data types',title:'Calculate the average temperature',difficulty:'Beginner',time:'5 min',prompt:'A weather station recorded temperatures of 12, 18 and 15 degrees. Write a Python expression or short snippet that calculates their average.',starter:'temperatures = [12, 18, 15]',answer:['15','sum(temperatures) / len(temperatures)','(12 + 18 + 15) / 3'],hint:['First, add all three values together.','Then divide that total by how many readings there are.'],solution:'total = 12 + 18 + 15\naverage = total / 3\nprint(average)  # 15',concept:'A variable stores a value. A list groups values, and sum() and len() help calculate an average.'},
+ {id:'py-2',course:'python',topic:'Loops',title:'Count the passing scores',difficulty:'Beginner',time:'7 min',prompt:'The scores are [42, 76, 58, 91, 63]. A passing score is 60 or more. How many scores pass? Think about how a loop and a condition work together.',starter:'scores = [42, 76, 58, 91, 63]\npassed = 0',answer:['3','three'],hint:['Visit each score one at a time.','Increase a counter only when the current score is at least 60.'],solution:'scores = [42, 76, 58, 91, 63]\npassed = 0\nfor score in scores:\n    if score >= 60:\n        passed += 1\nprint(passed)  # 3',concept:'A for loop repeats an action. An if condition decides whether the counter should change.'},
+ {id:'java-1',course:'java',topic:'Conditions',title:'Classify a number',difficulty:'Beginner',time:'5 min',prompt:'A Java program receives the integer 17. What should it print after checking whether the number is divisible by 2: Even or Odd? Explain the condition you would use.',starter:'int number = 17;',answer:['odd','number % 2 != 0','number % 2 == 0'],hint:['The remainder operator % gives the remainder after division.','A number is even when number % 2 equals 0.'],solution:'if (number % 2 == 0) {\n    System.out.println("Even");\n} else {\n    System.out.println("Odd");\n}',concept:'The remainder operator helps test divisibility. if/else selects which block runs.'},
+ {id:'cpp-1',course:'cpp',topic:'Arrays',title:'Find the total',difficulty:'Beginner',time:'6 min',prompt:'An array contains {4, 7, 2}. What is the total of all its elements? Describe how you would use a loop and an accumulator in C++.',starter:'int values[] = {4, 7, 2};',answer:['13','4 + 7 + 2','sum = 13'],hint:['Start a total variable at 0.','Visit each array element and add it to the total.'],solution:'int values[] = {4, 7, 2};\nint total = 0;\nfor (int value : values) {\n    total += value;\n}\n// total is 13',concept:'An array stores multiple values. An accumulator keeps a running total as a loop visits each element.'},
+ {id:'math-1',course:'math',topic:'Linear equations',title:'Solve for x',difficulty:'Beginner',time:'4 min',prompt:'Solve the equation 3x + 5 = 20. Enter the value of x and briefly describe the operations you used to isolate it.',starter:'3x + 5 = 20',answer:['5','x = 5'],hint:['Undo the +5 first by subtracting 5 from both sides.','You will then have 3x = 15. What operation undoes multiplication by 3?'],solution:'3x + 5 = 20\n3x = 20 - 5\n3x = 15\nx = 15 / 3\nx = 5',concept:'Keep an equation balanced: whatever operation you apply to one side, apply to the other.'},
+ {id:'dsa-1',course:'dsa',topic:'Stacks',title:'What is on top of the stack?',difficulty:'Beginner',time:'5 min',prompt:'Start with an empty stack. Push 4, then push 9. Pop once, then push 2. Which value is now on top of the stack?',starter:'push(4) → push(9) → pop() → push(2)',answer:['2','two'],hint:['A stack follows Last In, First Out (LIFO).','After pop removes 9, the next push places 2 at the top.'],solution:'push(4): [4]\npush(9): [4, 9]\npop():   [4]\npush(2): [4, 2]\nTop = 2',concept:'A stack follows LIFO: the most recently added item is the first one removed.'},
+ {id:'algo-1',course:'algo',topic:'Binary Search',title:'Find a target efficiently',difficulty:'Beginner',time:'8 min',prompt:'A sorted array is [2, 5, 8, 12, 16, 23, 38]. You are searching for 16. What index is checked first by Binary Search (using zero-based indexing), and which half can be discarded after that comparison?',starter:'low = 0, high = 6',answer:['3','index 3','12','right half','search right'],hint:['Calculate the middle index using floor((low + high) / 2).','Compare the value at that index with 16. Since the array is sorted, decide which side cannot contain the target.'],solution:'low = 0, high = 6\nmid = floor((0 + 6) / 2) = 3\narray[3] = 12\n12 is less than 16, so discard indices 0–3 and continue on the right.',concept:'Binary Search repeatedly halves a sorted search range. A smaller midpoint means the target, if present, must be to the right.'}
+];
 
-  function startLesson() {
-    setScreen('lesson');
-    setStepIndex(0);
-    setChosenMid(null);
-    setFeedback('');
-    setCompleted(false);
-  }
-
-  function chooseNumber(index) {
-    if (chosenMid !== null || completed) return;
-    if (index !== step.mid) {
-      setFeedback('Not quite. Binary Search checks the middle of the current range. Look at the highlighted low and high indices, then choose the number halfway between them.');
-      return;
-    }
-    setChosenMid(index);
-    setFeedback('');
-  }
-
-  function chooseDirection(direction) {
-    if (direction !== step.direction) {
-      setFeedback(stepIndex === 0
-        ? 'Since 23 is less than 31, and the array is sorted, the target must be on the right. Try “31 is larger”.'
-        : 'Compare the midpoint with 31. Remember: smaller means search right; larger means search left.');
-      return;
-    }
-    if (stepIndex === steps.length - 1) {
-      setCompleted(true);
-      setFeedback('');
-      return;
-    }
-    setFeedback('Correct! ' + step.explanation);
-    window.setTimeout(() => {
-      setStepIndex(current => current + 1);
-      setChosenMid(null);
-      setFeedback('');
-    }, 1100);
-  }
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <button className="brand" onClick={() => setScreen('welcome')} aria-label="Mindbridge home">
-          <span className="brand-mark"><BrainCircuit size={21} /></span>
-          <span>mind<span className="brand-accent">bridge</span></span>
-        </button>
-        <div className="topbar-note"><span className="status-dot" /> A calmer way to learn</div>
-        <button className="topbar-link" onClick={() => setScreen('welcome')}>Home <ArrowRight size={15} /></button>
-      </header>
-
-      {screen === 'welcome' ? (
-        <main className="welcome">
-          <section className="welcome-copy">
-            <div className="eyebrow"><Sparkles size={14} /> YOUR PERSONAL LEARNING COMPANION</div>
-            <h1>Learn to think.<br /><span>Not just to answer.</span></h1>
-            <p className="welcome-lede">Mindbridge helps you understand a concept by guiding you through it, one small decision at a time. No confusing instructions. No need to know where to begin.</p>
-            <button className="primary-button large" onClick={startLesson}>Start my first lesson <ArrowRight size={18} /></button>
-            <div className="welcome-proof"><span><Check size={14} /> Beginner friendly</span><span><Check size={14} /> Step-by-step guidance</span></div>
-          </section>
-          <section className="preview-card" aria-label="How a lesson works">
-            <div className="preview-top"><span className="preview-icon"><Target size={19} /></span><span className="preview-label">YOUR FIRST MINI-CHALLENGE</span><span className="preview-time">3 steps</span></div>
-            <h2>Can you find <span>31</span>?</h2>
-            <p>Search this sorted row of numbers. We'll show you exactly what to do.</p>
-            <div className="preview-array">{values.map((n, i) => <span key={n} className={n === 31 ? 'preview-target' : ''}>{n}</span>)}</div>
-            <div className="preview-hint"><Lightbulb size={17} /><span><b>You'll learn as you go.</b><br />We'll explain every choice, even if you get stuck.</span></div>
-          </section>
-          <section className="how-section">
-            <div><span className="section-kicker">MADE FOR FIRST-TIME LEARNERS</span><h2>Here's how it works.</h2><p>Three simple steps. We'll guide you through each one.</p></div>
-            <div className="how-grid">
-              <article><span className="how-number">01</span><BookOpen size={21} /><h3>Get a clear mission</h3><p>Understand the goal before you start. No jargon or guesswork.</p></article>
-              <article><span className="how-number">02</span><Compass size={21} /><h3>Make small choices</h3><p>Try each step yourself. Helpful hints explain what to do next.</p></article>
-              <article><span className="how-number">03</span><Trophy size={21} /><h3>See what you learned</h3><p>Finish with a simple recap of the idea you just practised.</p></article>
-            </div>
-          </section>
-        </main>
-      ) : (
-        <main className="lesson-page">
-          <button className="back-link" onClick={() => setScreen('welcome')}><ArrowLeft size={16} /> Back to introduction</button>
-          {!completed ? (
-            <>
-              <div className="lesson-heading">
-                <div><span className="section-kicker">YOUR FIRST LESSON · BINARY SEARCH</span><h1>Let's find <span>31</span> together.</h1><p>Follow the steps below. You don't need to know Binary Search already — we'll teach you as you go.</p></div>
-                <div className="progress-card"><div className="progress-top"><span>YOUR PROGRESS</span><b>Step {stepIndex + 1} of 3</b></div><div className="progress-track"><span style={{ width: progress + '%' }} /></div><div className="progress-dots">{steps.map((_, i) => <span key={i} className={i <= stepIndex ? 'active' : ''}>{i + 1}</span>)}</div></div>
-              </div>
-              <div className="lesson-layout">
-                <section className="work-card">
-                  <div className="card-heading"><div><span className="card-kicker">THE CHALLENGE</span><h2>Find the target number</h2></div><span className="target-pill"><Target size={14} /> Target: 31</span></div>
-                  <p className="instruction">Choose the <b>middle number</b> in the current range. The highlighted numbers show where we're searching.</p>
-                  <div className="range-labels"><span>LOW <b>{step.low}</b></span><span>HIGH <b>{step.high}</b></span></div>
-                  <div className="number-grid">{values.map((n, i) => {
-                    const inRange = visibleIndices.includes(i);
-                    const isMiddle = i === step.mid;
-                    const isSelected = chosenMid === i;
-                    return <button key={n} className={['number-tile', !inRange ? 'outside' : '', isMiddle ? 'middle' : '', isSelected ? 'selected' : ''].join(' ')} onClick={() => chooseNumber(i)} disabled={!inRange || chosenMid !== null}>
-                      <span>{n}</span><small>index {i}</small>{isMiddle && <em>MIDDLE</em>}
-                    </button>;
-                  })}</div>
-                  <div className="range-explain"><Lightbulb size={17} /><span><b>Quick tip</b> Binary Search checks the middle, then ignores the half that cannot contain the target.</span></div>
-                  {chosenMid === null ? (
-                    <div className="action-area"><h3>Step 1: Pick the middle number</h3><p>Look between low index {step.low} and high index {step.high}. Which number is exactly in the middle?</p></div>
-                  ) : (
-                    <div className="action-area"><h3>Nice! You picked {step.value}.</h3><p>Now compare it with the target, 31. What should we do?</p><div className="choice-row">
-                      {stepIndex === 2 ? <button className="choice-button" onClick={() => chooseDirection('found')}>It's the target! <Check size={16} /></button> : <>
-                        <button className="choice-button" onClick={() => chooseDirection('left')}>Search the left half <ArrowLeft size={16} /></button>
-                        <button className="choice-button" onClick={() => chooseDirection('right')}>Search the right half <ArrowRight size={16} /></button>
-                      </>}
-                    </div></div>
-                  )}
-                  {feedback && <div className={feedback.startsWith('Correct') ? 'feedback good' : 'feedback'}><Lightbulb size={17} /><span>{feedback}</span></div>}
-                </section>
-                <aside className="guide-card">
-                  <div className="guide-icon"><BrainCircuit size={22} /></div><span className="card-kicker">YOUR MINDbridge GUIDE</span><h2>What do I do?</h2>
-                  <p>It's simple. Follow these two actions:</p>
-                  <ol><li><b>Pick the middle.</b><span>Choose the number halfway between LOW and HIGH.</span></li><li><b>Compare with 31.</b><span>If it's smaller, go right. If it's larger, go left. If it's equal, you're done.</span></li></ol>
-                  <div className="guide-note"><CircleHelp size={16} /><span>Made a wrong choice? That's okay. We'll explain why and let you try again.</span></div>
-                  <button className="text-button" onClick={() => { setChosenMid(null); setFeedback(''); }}><RotateCcw size={14} /> Reset this step</button>
-                </aside>
-              </div>
-            </>
-          ) : (
-            <section className="finish-card">
-              <div className="finish-icon"><Trophy size={34} /></div><span className="section-kicker">LESSON COMPLETE</span><h1>You found <span>31!</span></h1><p>You completed your first Binary Search challenge. Here's what you just learned.</p>
-              <div className="recap-grid"><article><b>3</b><span>numbers inspected</span></article><article><b>5</b><span>target index</span></article><article><b>3</b><span>steps completed</span></article></div>
-              <div className="recap-steps">{steps.map((s, i) => <div key={i}><span className="recap-check"><Check size={15} /></span><p><b>Step {i + 1}: Checked {s.value}</b><br />{s.explanation}</p></div>)}</div>
-              <button className="primary-button large" onClick={startLesson}>Try the lesson again <RotateCcw size={17} /></button>
-              <button className="text-button finish-home" onClick={() => setScreen('welcome')}>Back to home</button>
-            </section>
-          )}
-        </main>
-      )}
-      <footer className="footer"><span className="footer-brand">mind<span>bridge</span></span><span>Teach, don't tell.</span><span>Learn at your own pace.</span></footer>
-    </div>
-  );
+function App(){
+ const [screen,setScreen]=useState('home');
+ const [selectedCourse,setSelectedCourse]=useState('all');
+ const [activeProblem,setActiveProblem]=useState(null);
+ const [response,setResponse]=useState('');
+ const [hintLevel,setHintLevel]=useState(0);
+ const [feedback,setFeedback]=useState('');
+ const [done,setDone]=useState([]);
+ const [query,setQuery]=useState('');
+ const [showSolution,setShowSolution]=useState(false);
+ const course= courses.find(c=>c.id===selectedCourse);
+ const filtered=useMemo(()=>problems.filter(p=>(selectedCourse==='all'||p.course===selectedCourse)&&(!query||[p.title,p.topic,p.prompt].join(' ').toLowerCase().includes(query.toLowerCase()))),[selectedCourse,query]);
+ const current=problems.find(p=>p.id===activeProblem);
+ const completedCount=done.length;
+ function openProblem(p){setActiveProblem(p.id);setResponse('');setHintLevel(0);setFeedback('');setShowSolution(false);setScreen('lesson');}
+ function checkAnswer(){
+  const v=response.trim().toLowerCase();
+  if(!v){setFeedback('Write down your thinking first. An incomplete attempt is a useful starting point.');return;}
+  const accepted=current.answer.some(a=>v===a.toLowerCase()||v.includes(a.toLowerCase()));
+  if(accepted){setFeedback('You are on the right track. Now explain why your approach works, then compare it with the concept recap.');}
+  else {setFeedback('Not quite—and that is part of learning. Look at the hint, identify the step that may be missing, and try again.');}
+ }
+ function finish(){if(!done.includes(current.id))setDone(d=>[...d,current.id]);setScreen('library');setActiveProblem(null);}
+ return <div className="app-shell">
+  <header className="topbar"><button className="brand" onClick={()=>setScreen('home')}><span className="brand-mark"><BrainCircuit size={21}/></span><span>mind<span className="brand-accent">bridge</span></span></button><nav><button className={screen==='home'?'nav-active':''} onClick={()=>setScreen('home')}>Home</button><button className={screen==='library'?'nav-active':''} onClick={()=>setScreen('library')}>Explore learning</button><button onClick={()=>setScreen('progress')}>My progress</button></nav><div className="profile-chip"><span className="profile-dot">L</span><span>My learning</span></div></header>
+  {screen==='home'&&<main className="page home-page">
+   <section className="hero"><div className="hero-copy"><span className="eyebrow"><Sparkles size={14}/> LEARN BY THINKING, NOT MEMORISING</span><h1>Make mistakes.<br/><span>Make progress.</span></h1><p>Learn programming, mathematics and computer science by solving real practice problems. Try first, get guidance when you are stuck, and understand why a solution works.</p><div className="hero-actions"><button className="primary-button" onClick={()=>setScreen('library')}>Explore subjects <ArrowRight size={17}/></button><button className="secondary-button" onClick={()=>setScreen('progress')}>View my progress</button></div><div className="trust-row"><span><Check size={14}/> Beginner friendly</span><span><Check size={14}/> Learn at your pace</span><span><Check size={14}/> Mistakes are welcome</span></div></div><div className="hero-panel"><div className="panel-top"><span className="panel-icon"><Target size={18}/></span><span>YOUR LEARNING LOOP</span><span className="live-pill">PRACTISE</span></div><div className="loop-step"><span>01</span><div><b>Try a real problem</b><small>Start with what you know</small></div><Check size={16}/></div><div className="loop-line"/><div className="loop-step"><span>02</span><div><b>Get a useful hint</b><small>Understand your mistake</small></div><Lightbulb size={16}/></div><div className="loop-line"/><div className="loop-step"><span>03</span><div><b>Build understanding</b><small>Explain the idea in your own words</small></div><Trophy size={16}/></div><div className="panel-footer"><BrainCircuit size={17}/> Teach, don't tell.</div></div></section>
+   <section className="section-block"><div className="section-head"><div><span className="section-kicker">CHOOSE YOUR STARTING POINT</span><h2>What would you like to learn?</h2><p>Pick a subject. You can change it whenever you like.</p></div><button className="plain-link" onClick={()=>setScreen('library')}>See all subjects <ArrowRight size={15}/></button></div><div className="course-grid">{courses.slice(0,3).map(c=><button className="course-card" key={c.id} onClick={()=>{setSelectedCourse(c.id);setScreen('library')}}><span className={'course-icon '+c.color}>{c.icon}</span><span className="course-group">{c.group}</span><b>{c.name}</b><small>{c.description}</small><span className="course-bottom">{c.lessons} practice problems <ChevronRight size={15}/></span></button>)}</div><div className="extra-subjects">{courses.slice(3).map(c=><button key={c.id} onClick={()=>{setSelectedCourse(c.id);setScreen('library')}}><span>{c.icon}</span><b>{c.name}</b><small>{c.description}</small><ChevronRight size={16}/></button>)}</div></section>
+   <section className="how-strip"><div><span className="section-kicker">A DIFFERENT WAY TO LEARN</span><h2>Your mistakes are part of the lesson.</h2><p>Mindbridge is designed to help you reason through a problem, not just copy an answer.</p></div><div className="how-points"><div><span>1</span><p><b>Attempt it yourself</b><small>Every lesson starts with a clear challenge.</small></p></div><div><span>2</span><p><b>Get guidance</b><small>Use progressive hints when you need them.</small></p></div><div><span>3</span><p><b>Understand the idea</b><small>Finish with a worked explanation and concept recap.</small></p></div></div></section>
+  </main>}
+  {screen==='library'&&<main className="page library-page"><button className="back-link" onClick={()=>setScreen('home')}><ArrowLeft size={15}/> Home</button><div className="library-heading"><div><span className="section-kicker">YOUR LEARNING LIBRARY</span><h1>Explore and practise.</h1><p>Choose a subject and work through carefully selected beginner problems.</p></div><div className="stat-pill"><BookOpen size={16}/><b>{problems.length}</b> practice problems</div></div><div className="filter-row"><button className={selectedCourse==='all'?'filter-active':''} onClick={()=>setSelectedCourse('all')}>All subjects</button>{courses.map(c=><button key={c.id} className={selectedCourse===c.id?'filter-active':''} onClick={()=>setSelectedCourse(c.id)}>{c.name}</button>)}<label className="search-box"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search problems"/></label></div><div className="problem-list">{filtered.map((p,i)=>{const c=courses.find(x=>x.id===p.course);return <article className="problem-card" key={p.id}><div className={'problem-icon '+c.color}>{c.icon}</div><div className="problem-info"><div className="problem-meta"><span>{c.name}</span><i>·</i><span>{p.topic}</span></div><h3>{p.title}</h3><p>{p.prompt}</p><div className="problem-tags"><span>{p.difficulty}</span><span>{p.time}</span>{done.includes(p.id)&&<span className="completed-tag"><Check size={12}/> Completed</span>}</div></div><button className="start-problem" onClick={()=>openProblem(p)}>{done.includes(p.id)?'Practise again':'Start problem'} <ArrowRight size={15}/></button></article>})}{filtered.length===0&&<div className="empty-state">No problems match that search. Try another subject or keyword.</div>}</div></main>}
+  {screen==='lesson'&&current&&<main className="page lesson-page"><button className="back-link" onClick={()=>setScreen('library')}><ArrowLeft size={15}/> Back to problems</button><div className="lesson-topline"><span className="section-kicker">{courses.find(c=>c.id===current.course).name.toUpperCase()} · {current.topic.toUpperCase()}</span><span className="difficulty-pill">{current.difficulty} · {current.time}</span></div><h1>{current.title}</h1><p className="lesson-intro">Take your time. Show what you think, even if you're unsure. Your first attempt does not need to be perfect.</p><div className="lesson-columns"><section className="challenge-card"><div className="card-heading"><div><span className="card-kicker">THE CHALLENGE</span><h2>Try it yourself first</h2></div><span className="target-pill"><Target size={14}/> Your attempt</span></div><p className="challenge-prompt">{current.prompt}</p><pre className="starter-code">{current.starter}</pre><label className="answer-label" htmlFor="answer">Your thinking / answer</label><textarea id="answer" value={response} onChange={e=>{setResponse(e.target.value);setFeedback('')}} placeholder="Write your answer or explain how you would solve it..."/><div className="lesson-actions"><button className="primary-button" onClick={checkAnswer}>Check my attempt <ArrowRight size={16}/></button><button className="secondary-button" onClick={()=>{setHintLevel(h=>Math.min(2,h+1));setFeedback('')}}><Lightbulb size={15}/> {hintLevel===0?'Get a hint':'Next hint'}</button></div>{feedback&&<div className="tutor-feedback"><BrainCircuit size={18}/><p><b>Your learning guide</b><span>{feedback}</span></p></div>}{hintLevel>0&&<div className="hint-box"><Lightbulb size={17}/><div><b>Hint {hintLevel} of 2</b><p>{current.hint[hintLevel-1]}</p></div></div>}<button className="solution-toggle" onClick={()=>setShowSolution(s=>!s)}>{showSolution?'Hide worked solution':'I want to review the worked solution'}</button>{showSolution&&<div className="solution-box"><b>Worked solution</b><pre>{current.solution}</pre><p>{current.concept}</p></div>}<button className="complete-button" onClick={finish}><Check size={16}/> Mark lesson reviewed</button></section><aside className="guide-card"><div className="guide-icon"><BrainCircuit size={22}/></div><span className="card-kicker">HOW TO LEARN HERE</span><h2>It's okay to get stuck.</h2><p>Don't rush to the solution. Use these steps to make the most of the challenge.</p><ol><li><b>Make an attempt</b><span>Write what you know, even if it is incomplete.</span></li><li><b>Ask for a hint</b><span>Hints reveal one useful next step at a time.</span></li><li><b>Review the idea</b><span>Understand the reasoning, not just the final answer.</span></li></ol><div className="guide-note"><Lightbulb size={16}/> A wrong answer is useful information. It shows what to work on next.</div></aside></div></main>}
+  {screen==='progress'&&<main className="page progress-page"><span className="section-kicker">YOUR LEARNING JOURNEY</span><h1>Every attempt counts.</h1><p className="lesson-intro">Your progress is saved during this session on this device.</p><div className="progress-overview"><div><span className="progress-number">{completedCount}</span><b>Problems reviewed</b><small>out of {problems.length} in this starter library</small></div><div><span className="progress-number">{Math.round(completedCount/problems.length*100)}%</span><b>Library progress</b><small>Keep practising one concept at a time</small></div></div><h2>Continue learning</h2><div className="problem-list">{problems.filter(p=>!done.includes(p.id)).slice(0,3).map(p=><article className="problem-card" key={p.id}><div className="problem-icon lavender"><Code2 size={20}/></div><div className="problem-info"><h3>{p.title}</h3><p>{p.topic} · {courses.find(c=>c.id===p.course).name}</p></div><button className="start-problem" onClick={()=>openProblem(p)}>Continue <ArrowRight size={15}/></button></article>)}</div></main>}
+  <footer className="footer"><span className="footer-brand">mind<span>bridge</span></span><span>Teach, don't tell.</span><span>Learning is a process, not a race.</span></footer>
+ </div>
 }
-
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<App/>);
