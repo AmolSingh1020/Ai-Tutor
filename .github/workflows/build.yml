@@ -28,6 +28,65 @@ jobs:
           node --check lib/tutor-handler.js
           node --check netlify/functions/tutor.mjs
           node --check api/tutor.js
+          node --check lib/mentor-handler.js
+          node --check api/mentor.js
+      - name: Smoke-test mascot mentor configuration
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            process.env.SESSION_SECRET = "mindbridge-ci-test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
+            delete process.env.GEMINI_API_KEY;
+            const { handleMentorRequest } = await import("./lib/mentor-handler.js");
+            const response = await handleMentorRequest(new Request("https://example.test/api/mentor", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ subject: "Python", question: "My loop is not working" })
+            }));
+            const body = await response.json();
+            assert.equal(response.status, 503);
+            assert.ok(body.error.includes("GEMINI_API_KEY"));
+            console.log("Mascot mentor imports, session guard and configuration response passed.");
+          '
+      - name: Test mascot hints and session continuation
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            process.env.SESSION_SECRET = "mindbridge-ci-test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
+            process.env.GEMINI_API_KEY = "ci-test-key";
+            const originalFetch = globalThis.fetch;
+            let promptSeen = "";
+            globalThis.fetch = async (url, options) => {
+              const request = JSON.parse(options.body);
+              promptSeen = request.contents[0].parts[0].text;
+              return new Response(JSON.stringify({
+                candidates: [{ content: { parts: [{ text: JSON.stringify({
+                  classification: "needs_clarification",
+                  message: "Which part of the loop have you checked so far?",
+                  misconception: ""
+                }) }] } }]
+              }), { status: 200, headers: { "content-type": "application/json" } });
+            };
+            try {
+              const { handleMentorRequest } = await import("./lib/mentor-handler.js");
+              const response = await handleMentorRequest(new Request("https://example.test/api/mentor", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  subject: "Python",
+                  question: "My loop is not working",
+                  work: "for item in items"
+                })
+              }));
+              const body = await response.json();
+              assert.equal(response.status, 200);
+              assert.ok(body.sessionToken);
+              assert.match(promptSeen, /Never provide the final numeric answer/);
+              assert.match(promptSeen, /one small, actionable hint/);
+              console.log("Mascot mentor hint-only policy and signed session passed.");
+            } finally {
+              globalThis.fetch = originalFetch;
+            }
+          '
       - name: Verify question bank and tutor imports
         run: |
           node --input-type=module -e '
