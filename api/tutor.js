@@ -1,5 +1,7 @@
 import { handleTutorRequest } from "../lib/tutor-handler.js";
 
+export const config = { maxDuration: 60 };
+
 export default async function tutor(req, res) {
   const method = req.method || "POST";
   const headers = { "content-type": req.headers["content-type"] || "application/json" };
