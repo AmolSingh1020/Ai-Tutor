@@ -102,6 +102,9 @@ function App(){
  const completedCount=done.length;
  const activeHomeTrace=homeBinaryTrace[homePreviewStep]||homeBinaryTrace[0];
  useEffect(()=>{
+  if(screen!=='home'||homePreviewMode!=='solve')setHomeTracePlaying(false);
+ },[screen,homePreviewMode]);
+ useEffect(()=>{
   if(!homeTracePlaying||screen!=='home'||homePreviewMode!=='solve')return;
   const timer=window.setInterval(()=>{
    setHomePreviewStep(step=>{
