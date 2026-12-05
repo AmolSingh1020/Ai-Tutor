@@ -1,1 +1,22 @@
-{"name":"ai-learning-companion","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"netlify dev","dev:vite":"vite","build":"vite build"},"dependencies":{"@google/generative-ai":"^0.24.1","lucide-react":"^0.468.0","react":"^18.3.1","react-dom":"^18.3.1"},"devDependencies":{"@netlify/cli":"^19.0.0","@vitejs/plugin-react":"^4.3.4","vite":"^6.0.5"}}
+{
+  "name": "ai-learning-companion",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "dev:vite": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "netlify-cli": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.5"
+  }
+}
