@@ -458,3 +458,12 @@ body{background:var(--mb-paper);color:var(--mb-ink)}
 @media(prefers-reduced-motion:reduce){
  .home-binary-cell,.home-binary-demo,.home-preview-stage>h3,.home-preview-stage>p,.home-demo-panel{animation:none!important;transition:none!important}
 }
+
+
+.home-copy-enter{animation:home-copy-in .55s cubic-bezier(.2,.7,.2,1) both}
+.home-page .hero-copy>.eyebrow{animation:home-copy-in .42s ease both}
+.home-page .hero-copy>h1{animation:home-copy-in .55s .06s ease both}
+.home-page .hero-copy>p{animation:home-copy-in .55s .13s ease both}
+.home-page .hero-copy>.hero-actions{animation:home-copy-in .55s .2s ease both}
+.home-page .hero-copy>.trust-row{animation:home-copy-in .55s .26s ease both}
+.home-page .hero-copy>.home-live-stats{animation:home-copy-in .55s .32s ease both}
