@@ -247,7 +247,7 @@ function App(){
       <div className="mentor-head-status"><span className="mentor-status-dot"/> {mentorSolved?(mentorOutcome==='solution-revealed'?'SOLUTION REVIEWED':'SOLVED'):mentorStarted?'GUIDED SESSION':'READY TO HELP'}</div>
       <button type="button" className="mentor-close" onClick={()=>setMentorOpen(false)} aria-label="Close study room">×</button>
      </header>
-     {!mentorStarted?<div className="mentor-start-layout">
+     {!mentorStarted?<div className={'mentor-start-layout '+(mentorMode==='analyse'?'mode-analyse':'mode-solve')}>
       <div className="mentor-start-main">
        <span className="mentor-kicker">{mentorMode==='analyse'?'CHECK YOUR REASONING':'YOUR QUESTION, YOUR JOURNEY'}</span>
        <h2>{mentorMode==='analyse'?'Let’s check your solution.':'What are you stuck on?'}</h2>
@@ -282,8 +282,17 @@ function App(){
        <img src="/images/mindbridge-mascot.svg" alt="Mindbridge owl study buddy" />
        <h3>{mentorMode==='analyse'?'Understand your own solution.':'I’ll guide. You do the thinking.'}</h3>
        <p>{mentorMode==='analyse'?'Get a clear review of what is correct, what needs work and how to improve it.':'You’ll get a hint after each attempt. The full explanation appears after three tries if you are still stuck.'}</p>
-       <div className="mentor-attempt-preview"><span>1</span><span>2</span><span>3</span></div>
-       <small>{mentorMode==='analyse'?'Up to three answer versions are reviewed':'Three attempts before the worked solution'}</small>
+       {mentorMode==='analyse'?<div className="mentor-analysis-checklist">
+        <b>What I’ll check</b>
+        <div><Check size={15}/> Correctness and accuracy</div>
+        <div><Check size={15}/> Completeness of the answer</div>
+        <div><Check size={15}/> Reasoning and method</div>
+        <div><Check size={15}/> Code logic and edge cases</div>
+        <small>You'll get a verdict and a specific next step, not just a score.</small>
+       </div>:<>
+        <div className="mentor-attempt-preview"><span>1</span><span>2</span><span>3</span></div>
+        <small>Three attempts before the worked solution</small>
+       </>}
       </aside>
      </div>:<div className="mentor-room">
       <section className="mentor-conversation">
