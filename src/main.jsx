@@ -75,7 +75,7 @@ function App(){
   const question=mentorQuestion.trim();
   if(!question||mentorBusy)return;
   const work=mentorWork.trim();
-  const visibleText=work?question+'\\n\\nWhat I tried / code / error:\\n'+work:question;
+  const visibleText=work?question+'\n\nWhat I tried / code / error:\n'+work:question;
   setMentorMessages(items=>[...items,{role:'student',text:visibleText}]);
   setMentorQuestion('');
   setMentorWork('');
