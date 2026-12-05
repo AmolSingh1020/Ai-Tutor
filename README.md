@@ -46,7 +46,7 @@ On whichever host you use, add these environment variables for server functions:
 
 - `GEMINI_API_KEY`: your Google Gemini API key.
 - `SESSION_SECRET`: a random secret of at least 32 characters.
-- `GEMINI_MODEL`: optional; defaults to `gemini-3.8-flash`.
+- `GEMINI_MODEL`: optional; defaults to `gemini-3.8-flash` for the fixed-exercise tutor.\n- `GEMINI_MENTOR_MODEL`: optional; defaults to `gemini-3.5-flash-lite` for quicker mascot responses. The mascot automatically falls back to `gemini-3.8-flash` when the primary model has a retryable availability failure.
 
 Redeploy after adding or changing environment variables.
 
@@ -58,7 +58,7 @@ POST to `/api/tutor` with a `problemId`, `action`, learner `message`, and the pr
 
 Start a conversation with `POST /api/mentor` using `action: start`, a `subject`, and the student's own `question`. An optional `work` field can contain code, calculations or an error message.
 
-Continue with `action: attempt`, the learner's latest work in `work`, and the returned `sessionToken`. The server tracks three attempts: the first two responses are hints; after the third unsuccessful attempt it returns the worked solution. A correct attempt can finish the session earlier. Binary Search is handled as a dedicated topic with sorted-input checks, midpoint and boundary tracing, termination, and off-by-one guidance.
+Continue with `action: attempt`, the learner's latest work in `work`, and the returned `sessionToken`. The server tracks three attempts: the first two responses are hints; after the third submission it returns a worked-solution review. The review is explicitly not recorded as an independently solved question. A fully correct first or second attempt can finish the session earlier. Binary Search is handled as a dedicated topic with sorted-input checks, midpoint and boundary tracing, termination, and off-by-one guidance.
 
 ## Current limitations
 
