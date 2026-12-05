@@ -1,6 +1,6 @@
 # Mindbridge — Teach, Don't Tell
 
-Mindbridge is an AI-guided learning companion for programming and school subjects. Learners attempt exercises, receive feedback on their reasoning, use progressive hints, and review worked explanations.
+Mindbridge is an AI-guided learning companion for programming and school subjects. Learners attempt exercises, receive feedback on their reasoning, use progressive hints, and review worked explanations. A floating mascot opens a separate study buddy for students' own questions, code and error messages; it offers hints rather than complete answers.
 
 ## Current starter library
 
@@ -62,7 +62,7 @@ POST to `/api/tutor` with:
 }
 ```
 
-Supported actions are `attempt`, `hint`, and `solution`. Send the `sessionToken` returned by each successful request with the next action. Attempts and hints are limited per signed practice session. Worked solutions are stored with the authored exercise on the server.
+Supported actions are `attempt`, `hint`, and `solution`. Send the `sessionToken` returned by each successful request with the next action. Attempts and hints are limited per signed practice session. Worked solutions are stored with the authored exercise on the server.\n\n## Mascot study buddy\n\nThe floating mascot uses `POST /api/mentor`. Send `subject`, `question`, optional `topic` and optional `work` (code, calculations or an error message), plus the returned `sessionToken` on later turns. This is separate from the fixed exercise library and is designed to provide one next-step hint or guiding question, not a finished solution.
 
 ## Current limitations
 
