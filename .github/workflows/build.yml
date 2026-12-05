@@ -117,6 +117,33 @@ jobs:
               globalThis.fetch = originalFetch;
             }
           '
+      - name: Accept common Gemini hint labels
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            const { askGemini } = await import("./lib/tutor-handler.js");
+            const originalFetch = globalThis.fetch;
+            globalThis.fetch = async () => new Response(JSON.stringify({
+              candidates: [{ content: { parts: [{ text: JSON.stringify({
+                classification: "hint",
+                message: "Check whether the array is sorted before searching.",
+                misconception: ""
+              }) }] } }]
+            }), { status: 200, headers: { "content-type": "application/json" } });
+            try {
+              const result = await askGemini({
+                apiKey: "ci-test-key",
+                model: "gemini-3.8-flash",
+                prompt: "Binary Search hint",
+                systemInstruction: "You are a test tutor."
+              });
+              assert.equal(result.classification, "needs_clarification");
+              assert.match(result.message, /array is sorted/);
+              console.log("Gemini's common hint label is accepted and safely normalised.");
+            } finally {
+              globalThis.fetch = originalFetch;
+            }
+          '
       - name: Verify question bank and tutor imports
         run: |
           node --input-type=module -e '
