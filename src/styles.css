@@ -251,3 +251,17 @@ body{background:var(--mb-paper);color:var(--mb-ink)}
  .mentor-attempt-actions{align-items:flex-start;flex-direction:column}
  .mentor-attempt-actions .mentor-send{width:100%}
 }
+
+
+/* Clear, accurate end-of-session state and an obvious next-question path */
+.mentor-finished-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 22px;border-top:1px solid #EFE7DF;background:linear-gradient(100deg,#F0F9EC,#FFF7EA)}
+.mentor-finished-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mentor-finished-copy b{font:800 13px Manrope;color:#34453B}
+.mentor-finished-copy p{margin:0;color:#6D7D73;font-size:10px;line-height:1.6}
+.mentor-new-question{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex-shrink:0;padding:13px 17px;border:0;border-radius:10px;background:#F3533A;color:#fff;font-size:11px;font-weight:800;box-shadow:0 5px 13px #F3533A26}
+.mentor-new-question:hover{background:#D9432B;transform:translateY(-1px)}
+.mentor-status-dot{flex-shrink:0}
+@media(max-width:650px){
+ .mentor-finished-panel{align-items:stretch;flex-direction:column;padding:13px}
+ .mentor-new-question{width:100%}
+}
