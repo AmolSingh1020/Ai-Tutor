@@ -58,5 +58,48 @@ jobs:
             }
             console.log("Tutor handler imports, problem lookup and configuration guard passed.");
           '
+      - name: Verify Gemini retry and fallback behavior
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { askGemini } from "./lib/tutor-handler.js";
+            const originalFetch = globalThis.fetch;
+            const calls = [];
+            globalThis.fetch = async (url, options) => {
+              calls.push({ url: String(url), body: JSON.parse(options.body) });
+              if (calls.length <= 3) {
+                return new Response(JSON.stringify({ error: { message: "temporary overload" } }), {
+                  status: 503,
+                  headers: { "content-type": "application/json" }
+                });
+              }
+              return new Response(JSON.stringify({
+                candidates: [{ content: { parts: [{ text: JSON.stringify({
+                  classification: "correct",
+                  message: "Good reasoning.",
+                  misconception: ""
+                }) }] } }]
+              }), {
+                status: 200,
+                headers: { "content-type": "application/json" }
+              });
+            };
+            try {
+              const result = await askGemini({
+                apiKey: "test-key",
+                model: "gemini-3.8-flash",
+                prompt: "test prompt"
+              });
+              assert.equal(result.classification, "correct");
+              assert.equal(result.modelUsed, "gemini-3.5-flash-lite");
+              assert.equal(calls.length, 4);
+              assert.ok(calls[0].body.generationConfig.thinkingConfig);
+              assert.equal(calls[0].body.generationConfig.temperature, undefined);
+              assert.ok(calls[3].url.includes("gemini-3.5-flash-lite"));
+              console.log("Gemini retries and Flash-Lite fallback passed.");
+            } finally {
+              globalThis.fetch = originalFetch;
+            }
+          '
       - name: Build the website
         run: npm run build
