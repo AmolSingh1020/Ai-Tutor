@@ -47,42 +47,72 @@ jobs:
             assert.ok(body.error.includes("GEMINI_API_KEY"));
             console.log("Mascot mentor imports, session guard and configuration response passed.");
           '
-      - name: Test mascot hints and session continuation
+      - name: Test mascot three-attempt policy and Binary Search coaching
         run: |
           node --input-type=module -e '
             import assert from "node:assert/strict";
             process.env.SESSION_SECRET = "mindbridge-ci-test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
             process.env.GEMINI_API_KEY = "ci-test-key";
             const originalFetch = globalThis.fetch;
-            let promptSeen = "";
+            const prompts = [];
             globalThis.fetch = async (url, options) => {
               const request = JSON.parse(options.body);
-              promptSeen = request.contents[0].parts[0].text;
+              const prompt = request.contents[0].parts[0].text;
+              prompts.push({ prompt, system: request.systemInstruction.parts[0].text });
+              const finalStage = prompt.includes("STAGE: The learner has now made three attempts");
+              const result = finalStage
+                ? { classification: "incorrect", message: "You have tried three times. Here is the full walkthrough.", misconception: "boundary update", solution: "1. Check the array is sorted.\n2. Calculate mid.\n3. Compare the midpoint and update the range.\n4. Repeat until found or the range is empty.", concept: "Binary Search halves the sorted search interval after each comparison." }
+                : { classification: "incorrect", message: "Hint: show the current low, high and midpoint before deciding which half to remove.", misconception: "range tracking" };
               return new Response(JSON.stringify({
-                candidates: [{ content: { parts: [{ text: JSON.stringify({
-                  classification: "needs_clarification",
-                  message: "Which part of the loop have you checked so far?",
-                  misconception: ""
-                }) }] } }]
+                candidates: [{ content: { parts: [{ text: JSON.stringify(result) }] } }]
               }), { status: 200, headers: { "content-type": "application/json" } });
             };
             try {
               const { handleMentorRequest } = await import("./lib/mentor-handler.js");
-              const response = await handleMentorRequest(new Request("https://example.test/api/mentor", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                  subject: "Python",
-                  question: "My loop is not working",
-                  work: "for item in items"
-                })
-              }));
-              const body = await response.json();
-              assert.equal(response.status, 200);
-              assert.ok(body.sessionToken);
-              assert.match(promptSeen, /Never provide the final numeric answer/);
-              assert.match(promptSeen, /one small, actionable hint/);
-              console.log("Mascot mentor hint-only policy and signed session passed.");
+              const call = async body => {
+                const response = await handleMentorRequest(new Request("https://example.test/api/mentor", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify(body)
+                }));
+                return { status: response.status, body: await response.json() };
+              };
+              const question = "How do I find 23 using Binary Search in a sorted array?";
+              const first = await call({ action: "start", subject: "Binary Search", question });
+              assert.equal(first.status, 200);
+              assert.equal(first.body.attemptsUsed, 0);
+              assert.equal(first.body.solutionReady, false);
+              assert.ok(first.body.sessionToken);
+              assert.match(prompts[0].prompt, /BINARY SEARCH COACHING/);
+              assert.match(prompts[0].system, /three genuine attempts/);
+              let token = first.body.sessionToken;
+              for (let attempt = 1; attempt <= 3; attempt += 1) {
+                const next = await call({
+                  action: "attempt",
+                  subject: "Binary Search",
+                  question,
+                  work: "Attempt " + attempt + ": I compared a midpoint.",
+                  sessionToken: token
+                });
+                assert.equal(next.status, 200);
+                assert.equal(next.body.attemptsUsed, attempt);
+                token = next.body.sessionToken;
+                if (attempt < 3) {
+                  assert.equal(next.body.solutionReady, false);
+                  assert.equal(next.body.solution, "");
+                  assert.match(next.body.message, /Hint/);
+                } else {
+                  assert.equal(next.body.solutionReady, true);
+                  assert.ok(next.body.solution.includes("Calculate mid"));
+                  assert.ok(next.body.concept.includes("halves"));
+                }
+              }
+              const blocked = await call({
+                action: "attempt", subject: "Binary Search", question,
+                work: "A fourth attempt", sessionToken: token
+              });
+              assert.equal(blocked.status, 409);
+              console.log("Three-attempt gate, hint-only first two attempts, final solution and Binary Search coaching passed.");
             } finally {
               globalThis.fetch = originalFetch;
             }
@@ -93,12 +123,12 @@ jobs:
             import { problems } from "./src/data/problems.js";
             import { tutorProblems } from "./lib/tutor-problems.js";
             const counts = Object.groupBy(problems, p => p.course);
-            if (problems.length !== 120) throw new Error("Expected 120 questions, found " + problems.length);
+            if (problems.length !== 130) throw new Error("Expected 130 questions, found " + problems.length);
             for (const [course, items] of Object.entries(counts)) {
               if (items.length !== 10) throw new Error(course + " has " + items.length + " questions, not 10");
             }
-            if (Object.keys(tutorProblems).length !== 120) throw new Error("Tutor registry does not cover all questions");
-            console.log("Verified 120 questions across " + Object.keys(counts).length + " subjects.");
+            if (Object.keys(tutorProblems).length !== 130) throw new Error("Tutor registry does not cover all questions");
+            console.log("Verified 130 questions across " + Object.keys(counts).length + " subjects.");
           '
       - name: Smoke-test tutor configuration response
         run: |
