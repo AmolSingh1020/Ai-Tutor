@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft, ArrowRight, BookOpen, BrainCircuit, Check, ChevronRight, Code2, Compass, Lightbulb, Play, RotateCcw, Search, Sparkles, Target, Trophy } from 'lucide-react';
 import './styles.css';
@@ -57,7 +57,7 @@ function App(){
  const filtered=useMemo(()=>problems.filter(p=>(selectedCourse==='all'||p.course===selectedCourse)&&(selectedTopic==='all'||p.topic===selectedTopic)&&(!query||[p.title,p.topic,p.prompt,p.learningObjective].join(' ').toLowerCase().includes(query.toLowerCase()))),[selectedCourse,selectedTopic,query]);
  const current=problems.find(p=>p.id===activeProblem);
  const completedCount=done.length;
- useEffect(()=>{
+ useLayoutEffect(()=>{
   // Each destination screen starts at its heading rather than retaining the
   // previous page's scroll position (notably the subject list).
   window.scrollTo(0,0);
