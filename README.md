@@ -56,9 +56,14 @@ POST to `/api/tutor` with a `problemId`, `action`, learner `message`, and the pr
 
 ## Mascot study buddy
 
-Start a conversation with `POST /api/mentor` using `action: start`, a `subject`, and the student's own `question`. An optional `work` field can contain code, calculations or an error message.
+The mascot opens a guided study room with two modes:
 
-Continue with `action: attempt`, the learner's latest work in `work`, and the returned `sessionToken`. The server tracks three attempts: the first two responses are hints; after the third submission it returns a worked-solution review. The review is explicitly not recorded as an independently solved question. A fully correct first or second attempt can finish the session earlier. Binary Search is handled as a dedicated topic with sorted-input checks, midpoint and boundary tracing, termination, and off-by-one guidance.
+- **Solve the Question:** Start with a hint, then submit attempts. The tutor gives progressive hints and reveals a worked solution after three unsuccessful attempts.
+- **Analyse the Answer:** Submit the original question and your completed answer or code. The tutor checks correctness, identifies what is right, points out the first important error or omission, and suggests a specific improvement. You can submit revised versions for re-analysis.
+
+Start a conversation with `POST /api/mentor` using `action: "start"`, `mode: "solve" | "analyse"`, a `subject`, and the student's own `question`. In analyse mode, `work` is required and contains the submitted answer. In solve mode, `work` is optional and may contain an initial attempt.
+
+Continue with `action: "attempt"`, the same `mode`, the learner's latest work in `work`, and the returned `sessionToken`. The server tracks three attempts or answer versions. A correct submission can finish the session early; a third unsuccessful version triggers a worked-solution review, which is not recorded as an independently solved question. Binary Search has dedicated checks for sorted input, midpoint calculations, boundary updates, tracing, termination, and off-by-one errors.
 
 ## Current limitations
 
