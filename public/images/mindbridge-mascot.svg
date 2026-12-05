@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 440" role="img" aria-labelledby="title desc">
+<title id="title">Mindbridge study mascot</title><desc id="desc">A friendly owl robot in coral, orange, green and teal holding an open book.</desc>
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#e9f4ef"/></linearGradient>
+ <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff846a"/><stop offset="1" stop-color="#F3533A"/></linearGradient>
+ <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ce4db"/><stop offset="1" stop-color="#5ACFC9"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc477"/><stop offset="1" stop-color="#FA9F42"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="13" stdDeviation="11" flood-color="#2b3c3b" flood-opacity=".16"/></filter>
+</defs>
+<ellipse cx="213" cy="406" rx="128" ry="18" fill="#d9e9e1" opacity=".55"/>
+<g filter="url(#shadow)" stroke="#29353c" stroke-width="9" stroke-linejoin="round">
+ <path d="M123 135 77 72q-18-26-6-43 17-23 42-2l54 54M297 135l47-63q18-26 6-43-17-23-42-2l-54 54" fill="url(#coral)"/>
+ <path d="M154 92q-16-47 17-55 39-9 52 33 14-42 52-33 34 8 18 55" fill="url(#orange)"/>
+ <path d="M105 192q-8-90 55-123 50-28 105 0 63 33 55 123v99q0 83-105 87-105-4-105-87z" fill="#29353c"/>
+ <path d="M120 195q0-77 90-91 90 14 90 91v91q0 70-90 73-90-3-90-73z" fill="url(#body)"/>
+ <path d="M85 262q-43 8-45 54-2 29 38 42l35-47M335 262q43 8 45 54 2 29-38 42l-35-47" fill="url(#teal)"/>
+ <path d="M156 382q-46 5-48 36-2 17 38 18 35 0 45-13l-4-32M270 382q46 5 48 36 2 17-38 18-35 0-45-13l4-32" fill="url(#orange)"/>
+ <ellipse cx="169" cy="211" rx="47" ry="55" fill="#fff" stroke="#FA9F42" stroke-width="8"/>
+ <ellipse cx="257" cy="211" rx="47" ry="55" fill="#fff" stroke="#FA9F42" stroke-width="8"/>
+ <ellipse cx="174" cy="218" rx="21" ry="29" fill="#29353c" stroke="none"/>
+ <ellipse cx="252" cy="218" rx="21" ry="29" fill="#29353c" stroke="none"/>
+ <circle cx="181" cy="207" r="7" fill="#fff" stroke="none"/><circle cx="259" cy="207" r="7" fill="#fff" stroke="none"/>
+ <path d="m198 266 18-18 18 18-18 18z" fill="url(#orange)"/>
+ <path d="M146 322q69 33 137 0v65q-68 36-137 0z" fill="#fff"/>
+ <path d="M190 345q27-24 54 0-8 33-27 37-19-4-27-37z" fill="url(#green)" stroke="#5c9f68" stroke-width="6"/>
+ <path d="M185 356q8-19 20-19m30 19q-8-19-20-19m-10 26v-18" fill="none" stroke="#416f57" stroke-width="4" stroke-linecap="round"/>
+ <path d="M132 290q-16 31 1 55M289 290q16 31-1 55" fill="none" stroke="#5ACFC9" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g filter="url(#shadow)" stroke="#29353c" stroke-width="6" stroke-linejoin="round">
+ <path d="M105 335q-50-20-43 17 7 33 60 43l35-32z" fill="url(#coral)"/>
+ <path d="M292 335q50-20 43 17-7 33-60 43l-35-32z" fill="url(#teal)"/>
+ <path d="M178 337q-48-37-84-4-16 17 5 40l72 34q15 7 25-7l12-37z" fill="#fff"/>
+ <path d="M239 337q48-37 84-4 16 17-5 40l-72 34q-15 7-25-7l-12-37z" fill="#fff"/>
+ <path d="M111 341q32-16 75 13l-10 42q-47-8-65-31z" fill="url(#coral)"/>
+ <path d="M305 341q-32-16-75 13l10 42q47-8 65-31z" fill="url(#orange)"/>
+</g>
+<g fill="#fff" opacity=".75"><circle cx="116" cy="119" r="7"/><circle cx="320" cy="122" r="7"/><circle cx="91" cy="293" r="6"/><circle cx="337" cy="295" r="6"/></g>
+<path d="M216 44v-19" stroke="#29353c" stroke-width="7" stroke-linecap="round"/><circle cx="216" cy="18" r="11" fill="#5ACFC9" stroke="#29353c" stroke-width="6"/>
+</svg>
