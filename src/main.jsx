@@ -311,7 +311,7 @@ function App(){
          const active=index>=activeHomeTrace.low&&index<=activeHomeTrace.high;
          const midpoint=index===activeHomeTrace.mid;
          const found=activeHomeTrace.found&&midpoint;
-         return <div key={value} className={'home-binary-cell '+(active?'in-range':'out-range')+(midpoint?' is-mid':'')+(found?' is-found':'')}>
+         return <div key={value} className={'home-binary-cell '+(active?'in-range':'out-range')+(midpoint?' is-mid':'')+(found?' is-found':'')} style={{animationDelay:(index*22)+'ms'}}>
           <small>{index}</small><b>{value}</b><em>{midpoint?(found?'FOUND':'MID'):index===activeHomeTrace.low?'LOW':index===activeHomeTrace.high?'HIGH':''}</em>
          </div>;
         })}
