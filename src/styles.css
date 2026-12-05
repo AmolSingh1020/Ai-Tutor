@@ -300,3 +300,14 @@ body{background:var(--mb-paper);color:var(--mb-ink)}
  .mentor-mode-picker{grid-template-columns:1fr}
  .mentor-mode-card{padding:12px}
 }
+
+
+/* Analyse mode intentionally switches the preview panel from attempt steps to a review rubric. */
+.mentor-start-layout.mode-analyse .mentor-start-aside{background:linear-gradient(145deg,#EDF9F8,#F7FCF5);border-color:#D8EEEA}
+.mentor-start-layout.mode-analyse .mentor-start-aside>img{width:min(205px,82%);height:190px}
+.mentor-analysis-checklist{width:100%;display:flex;flex-direction:column;gap:11px;margin-top:18px;padding:16px 15px;border:1px solid #D9EEE9;border-radius:13px;background:#fff;text-align:left}
+.mentor-analysis-checklist>b{margin-bottom:2px;color:#3E625B;font:800 11px Manrope}
+.mentor-analysis-checklist>div{display:flex;align-items:center;gap:8px;color:#5D756F;font-size:10px}
+.mentor-analysis-checklist>div svg{flex-shrink:0;color:#319E94}
+.mentor-analysis-checklist small{margin-top:3px;padding-top:11px;border-top:1px solid #E5F0EC;color:#80908B;font-size:9px;line-height:1.5}
+.mentor-start-layout.mode-solve .mentor-start-aside{background:linear-gradient(145deg,#FFF5EF,#FFF9F0 52%,#F0FBF9)}
