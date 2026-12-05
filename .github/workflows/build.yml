@@ -242,13 +242,13 @@ jobs:
             const mentor = await readFile("lib/mentor-handler.js", "utf8");
             assert.match(main, /useLayoutEffect/);
             assert.match(main, /function showLibrary/);
-            assert.match(main, /window\\.scrollTo\\(0,0\\)/);
+            assert.ok(main.includes("window.scrollTo(0,0)"));
             assert.match(main, /Try another question/);
             assert.match(main, /solution-revealed/);
             assert.match(main, /mentor-finished-panel/);
-            assert.match(mentor, /outcome: solutionReady \\? "solution_revealed"/);
+            assert.ok(mentor.includes(`outcome: solutionReady ? "solution_revealed"`));
             assert.match(mentor, /not a mark that you solved it independently/);
-            assert.match(mentor, /gemini-3\\.5-flash-lite/);
+            assert.ok(mentor.includes("gemini-3.5-flash-lite"));
             console.log("Library starts at top, final solution state is honest, and the new-question flow is present.");
           '
       - name: Build the website
