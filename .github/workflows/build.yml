@@ -139,7 +139,7 @@ jobs:
               });
               assert.equal(result.classification, "needs_clarification");
               assert.match(result.message, /array is sorted/);
-              console.log("Gemini's common hint label is accepted and safely normalised.");
+              console.log("Common Gemini hint label is accepted and safely normalised.");
             } finally {
               globalThis.fetch = originalFetch;
             }
