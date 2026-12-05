@@ -249,8 +249,7 @@ function App(){
      </header>
      {!mentorStarted?<div className="mentor-start-layout">
       <div className="mentor-start-main">
-       <span className="mentor-kicker">YOUR QUESTION, YOUR JOURNEY</span>
-       <span className="mentor-kicker">YOUR QUESTION, YOUR JOURNEY</span>
+       <span className="mentor-kicker">{mentorMode==='analyse'?'CHECK YOUR REASONING':'YOUR QUESTION, YOUR JOURNEY'}</span>
        <h2>{mentorMode==='analyse'?'Let’s check your solution.':'What are you stuck on?'}</h2>
        <p>{mentorMode==='analyse'?'Share the original question and your completed answer. Mindbridge will check the reasoning, highlight correct parts and identify what needs improving.':'Bring any question, code issue, calculation or concept. Your buddy will help you work through it rather than doing it for you.'}</p>
        <div className="mentor-mode-picker" role="group" aria-label="Choose tutoring mode">
@@ -284,7 +283,7 @@ function App(){
        <h3>{mentorMode==='analyse'?'Understand your own solution.':'I’ll guide. You do the thinking.'}</h3>
        <p>{mentorMode==='analyse'?'Get a clear review of what is correct, what needs work and how to improve it.':'You’ll get a hint after each attempt. The full explanation appears after three tries if you are still stuck.'}</p>
        <div className="mentor-attempt-preview"><span>1</span><span>2</span><span>3</span></div>
-       <small>Three attempts before the worked solution</small>
+       <small>{mentorMode==='analyse'?'Up to three answer versions are reviewed':'Three attempts before the worked solution'}</small>
       </aside>
      </div>:<div className="mentor-room">
       <section className="mentor-conversation">
@@ -317,7 +316,7 @@ function App(){
         </div>
         <button type="button" className="mentor-new-question" onClick={resetMentor}>Try another question <ArrowRight size={16}/></button>
        </div>:<form className="mentor-attempt-form" onSubmit={event=>{event.preventDefault();submitMentorAttempt();}}>
-        <div className="mentor-attempt-label"><label htmlFor="mentor-attempt">{mentorMode==='analyse'?'Your revised answer':'Your next attempt'}</label><span>{(mentorMode==='analyse'?'Version ':'Attempt ')+Math.min(mentorAttempts+1,3)+' of 3'}</span></div>
+        <div className="mentor-attempt-label"><label htmlFor="mentor-attempt">{mentorMode==='analyse'?'Your revised answer':'Your next attempt'}</label><span>{mentorMode==='analyse'?'Answer version ':'Attempt '}{Math.min(mentorAttempts+1,3)} of 3</span></div>
         <textarea id="mentor-attempt" rows="3" value={mentorAttempt} onChange={event=>setMentorAttempt(event.target.value)} disabled={mentorBusy} placeholder={mentorMode==='analyse'?'Revise your answer here. You can replace the full answer or submit only the corrected steps…':'Show your next step, working, code change or reasoning here…'} />
         <div className="mentor-attempt-actions">
          <span>Try to explain your thinking. A partial attempt is welcome.</span>
