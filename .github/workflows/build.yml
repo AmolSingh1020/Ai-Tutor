@@ -224,6 +224,66 @@ jobs:
               globalThis.fetch = originalFetch;
             }
           '
+      - name: Test concise hints and compact answer-analysis feedback
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            process.env.SESSION_SECRET = "mindbridge-ci-test-secret-0123456789-abcdefghijklmnopqrstuvwxyz";
+            process.env.GEMINI_API_KEY = "ci-test-key";
+            const originalFetch = globalThis.fetch;
+            const prompts = [];
+            let mode = "solve";
+            globalThis.fetch = async (url, options) => {
+              const request = JSON.parse(options.body);
+              prompts.push(request.systemInstruction.parts[0].text + "\n" + request.contents[0].parts[0].text);
+              const long = "This is a deliberately very long tutor response with several unnecessary explanatory details that should be shortened before it is sent to the student because students need one clear clue and one practical next action.";
+              const result = mode === "solve"
+                ? { classification: "needs_clarification", message: long, misconception: "range tracking" }
+                : {
+                    classification: "partially_correct", message: long,
+                    verdict: "Partially correct",
+                    strengths: long, issues: long, nextStep: long,
+                    misconception: "incomplete calculation"
+                  };
+              return new Response(JSON.stringify({
+                candidates: [{ content: { parts: [{ text: JSON.stringify(result) }] } }]
+              }), { status: 200, headers: { "content-type": "application/json" } });
+            };
+            const wordCount = value => String(value || "").trim().split(/\s+/).filter(Boolean).length;
+            try {
+              const { handleMentorRequest } = await import("./lib/mentor-handler.js");
+              const call = async body => {
+                const response = await handleMentorRequest(new Request("https://example.test/api/mentor", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify(body)
+                }));
+                return { status: response.status, body: await response.json() };
+              };
+              const solve = await call({
+                action: "start", mode: "solve", subject: "Binary Search",
+                question: "How do I find 23 in this sorted array?"
+              });
+              assert.equal(solve.status, 200);
+              assert.ok(wordCount(solve.body.message) <= 28);
+              assert.match(prompts[0], /one specific starting clue/);
+              mode = "analyse";
+              const analysis = await call({
+                action: "start", mode: "analyse", subject: "Mathematics",
+                question: "Solve 2x + 3 = 11",
+                work: "2x = 8"
+              });
+              assert.equal(analysis.status, 200);
+              assert.ok(wordCount(analysis.body.message) <= 24);
+              assert.ok(wordCount(analysis.body.analysis.strengths) <= 16);
+              assert.ok(wordCount(analysis.body.analysis.issues) <= 16);
+              assert.ok(wordCount(analysis.body.analysis.nextStep) <= 16);
+              assert.match(prompts[1], /one short sentence each/);
+              console.log("Tutor hints and answer-analysis fields are compact and action-focused.");
+            } finally {
+              globalThis.fetch = originalFetch;
+            }
+          '
       - name: Accept common Gemini hint labels
         run: |
           node --input-type=module -e '
